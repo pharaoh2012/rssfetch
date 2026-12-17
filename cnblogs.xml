@@ -3,12 +3,161 @@
     <channel>
         <title><![CDATA[ ä¸»é¡µ - åå®¢å­ ]]></title>
         <link><![CDATA[ https://www.cnblogs.com/ ]]></link>
-        <lastBuildDate>2026-12-16T09:41:30.226Z</lastBuildDate>
+        <lastBuildDate>2026-12-17T01:15:13.309Z</lastBuildDate>
         <description><![CDATA[
         ä¸»é¡µ - åå®¢å­ RSS
     ]]></description>
         <language>zh-cn</language>
         <item>
+    <title><![CDATA[ ä»é¶æå»º MAUI éç¨ H5 å£³ (å«)  è®©åºç¨å¼å£è¯´è¯ ]]></title>
+    <link>https://www.cnblogs.com/densen2014/p/23922056</link>
+    <guid>6cd5056d89f4e4b1be851f6e25842a54</guid>
+    <description>
+    <![CDATA[ 
+            <h1 class="postTitle">
+                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/densen2014/p/23922056" title="åå¸äº 2026-12-17 09:10">
+    
+
+    <span role="heading" aria-level="2">ä»é¶æå»º MAUI éç¨ H5 å£³ (å«)  è®©åºç¨å¼å£è¯´è¯</span>
+    
+
+</a>
+
+            </h1>
+            <div class="clear"></div>
+            <div class="postBody">
+                <div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
+<h1 id="ç¬¬-8-ç¯è®©åºç¨å¼å£è¯´è¯">ç¬¬ 8 ç¯ï¼è®©åºç¨å¼å£è¯´è¯</h1>
+<p>ä¸ä¸ç« è®©ç½é¡µè½å¤åå¾æ«ç ç»æãæä½ååæå¿ç¢æ¶ï¼ç³»ç»è¯­é³ä¹å¯ä»¥è¡¥åè§è§æç¤ºãæ¬ç¯ä½¿ç¨ MAUI ç <code>TextToSpeech.Default.SpeakAsync</code>ï¼åä»åçæé®æ¼ç¤ºæè¯»ååæ­¢ï¼åéè¿åå¹³å°æ¶æ¯æ¡¥æ¥å¥ H5 æè¯»ã</p>
+<h2 id="1-çº¦æè¾å¥">1. çº¦æè¾å¥</h2>
+<p><code>src/MauiH5Shell.Core/Speech/SpeechText.cs</code> æè¾å¥è§åæ¾å¨ä¸å¹³å°æ å³çæ ¸å¿åºï¼</p>
+<pre><code class="language-csharp">public const int MaximumLength = 1000;
+
+public static bool IsValid(string? text)
+{
+    return !string.IsNullOrWhiteSpace(text) &amp;&amp; text.Length &lt;= MaximumLength;
+}
+</code></pre>
+<p>ä¸è¦é»è®¤æè¯»å¯ç ãä¸ªäººèµææå®æ´è®¢åï¼å£°é³å¯è½è¢«å¨å´çäººå¬å°ãæ¬ä¾ç±ç¨æ·ä¸»å¨è¾å¥ã</p>
+<h2 id="2-ä½¿ç¨ç³»ç»è¯­é³">2. ä½¿ç¨ç³»ç»è¯­é³</h2>
+<p>ä¸»é¡µæ°å¢âæè¯»âåâåæ­¢æè¯»âæé®ãç¨æ·è¾å¥åï¼æ£æ¥åå®¹ï¼åå»ºåæ¶ä»¤çå¹¶è°ç¨ç³»ç»è¯­é³ï¼</p>
+<pre><code class="language-csharp">using var cancellation = new CancellationTokenSource();
+speechCancellation = cancellation;
+StopSpeechButton.IsEnabled = true;
+try
+{
+    await TextToSpeech.Default.SpeakAsync(value, cancelToken: cancellation.Token);
+}
+catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+{
+}
+finally
+{
+    speechCancellation = null;
+    StopSpeechButton.IsEnabled = false;
+}
+</code></pre>
+<p>æè¯»æé®å¨ä¸æ¬¡è¯·æ±æé´ç¦ç¨ï¼é¿åå¹¶åè¯­é³äº¤å ï¼ç¨æ·ç¹å»åæ­¢æ¶è°ç¨ <code>speechCancellation?.Cancel()</code>ãé¡µé¢ç¦»å¼æ¶åæ ·è¯·æ±åæ¶ãåæ¶æ¯å¯¹ç³»ç»å¼æååºçè¯·æ±ï¼å¹¶ä¸ä¿è¯æ¯ä¸ªå¼æé½ç«å³åæ­¢ã</p>
+<p>Android æ¸åå¢å  <code>android.intent.action.TTS_SERVICE</code> çåå¯è§æ§å£°æãè¯­é³å¼æãè¯­é³ååé³é¢è·¯ç±ç±ç³»ç»å³å®ï¼å¤±è´¥æ¶åºç¨æ¾ç¤ºéè¯¯ãåçæé®ä½¿ç¨ç³»ç»é»è®¤è¯­è¨ã</p>
+<h2 id="3-ä»ç½é¡µå®å¨è°ç¨">3. ä»ç½é¡µå®å¨è°ç¨</h2>
+<p>è½ååè¡¨åå« <code>tts</code>ãç½é¡µä½¿ç¨ç¬¬åä¸ç¯ç SDKï¼åæ£æ¥è½åï¼ååéè¦æè¯»çç­å¥ï¼</p>
+<pre><code class="language-javascript">const capabilities = await client.call("getapis");
+if (capabilities.features.includes("tts")) {
+  await client.call("tts", {
+    payload: "Ready to work",
+    parameters: { voice: "en" },
+    timeoutMs: 120000
+  });
+}
+</code></pre>
+<p><code>voice</code> å¯çç¥ï¼æå®åä½¿ç¨ <code>GetLocalesAsync()</code> æ¥æ¾è¯­è¨ï¼æ¾ä¸å°æ¶è¿åéè¯¯èä¸éé»æ¹ç¨å¶ä»è¯­è¨ãæåç»æåå« <code>text</code> å <code>voice</code>ãåççé¢ä¸ç½é¡µæè¯»äºæ¥ï¼æåçåæ­¢æé®å¯ä»¥è¯·æ±åæ¶ã</p>
+<p>ä¸ºäºé¿ååæºé¡µé¢å¯¼èªåæéçæ§è¯·æ±è§¦åæè¯»ï¼SDK ä¸ºæ¯æ¬¡æè¯»çæéæºä¼è¯æ è¯ãåçç«¯çæä¸æ¬¡æ§éæºææå¹¶ååç½é¡µï¼åªæä»ææåè¯·æ±åä¼è¯æ è¯ç SDK æç¡®è®¤ææï¼åçç«¯ç»å®å¯¼èªä»£æ¬¡ãæ ¡éªæ¶éå¹¶åªæ¥åä¸æ¬¡ç¡®è®¤ãå¯¼èªå¼å§æ¶æ¸é¤ææãåæ¶æ­£å¨è¿è¡çç½é¡µæè¯»ï¼ä¹ä¸åæ°é¡µé¢åéæ§ç»æãè¿äºæ£æ¥å¹¶ä¸è½é²æ­¢åä¿¡ç«ç¹æ¬èº«ç XSSï¼ç½é¡µåºé¿åæè¯»ææåå®¹ï¼å¹¶èªè¡éå¶è°ç¨é¢çã</p>
+<p><code>BridgeChallengeStore.cs</code> çå®æ´å®ç°å¦ä¸ï¼æ«ç åæéä¹å¤ç¨å®ï¼</p>
+<pre><code class="language-csharp">using System.Security.Cryptography;
+
+namespace MauiH5Shell.Core.Bridge;
+
+public sealed class BridgeChallengeStore
+{
+    private const int MaximumPending = 32;
+    private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(15);
+    private readonly Dictionary&lt;string, Challenge&gt; pending = new(StringComparer.Ordinal);
+
+    public string Create(NativeRequest request, long navigationGeneration, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        foreach (var key in pending.Where(pair =&gt; pair.Value.ExpiresAt &lt;= now).Select(pair =&gt; pair.Key).ToArray())
+        {
+            pending.Remove(key);
+        }
+        if (pending.Count &gt;= MaximumPending)
+        {
+            throw new InvalidOperationException("Too many pending native requests.");
+        }
+
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        pending.Add(token, new Challenge(request, navigationGeneration, now + Lifetime));
+        return token;
+    }
+
+    public NativeRequest? Consume(string token, string requestId, long navigationGeneration, DateTimeOffset now)
+    {
+        if (!pending.Remove(token, out var challenge))
+        {
+            return null;
+        }
+        return challenge.NavigationGeneration == navigationGeneration &amp;&amp;
+            challenge.ExpiresAt &gt; now &amp;&amp;
+            string.Equals(challenge.Request.RequestId, requestId, StringComparison.Ordinal)
+                ? challenge.Request
+                : null;
+    }
+
+    public void Clear() =&gt; pending.Clear();
+
+    private sealed record Challenge(NativeRequest Request, long NavigationGeneration, DateTimeOffset ExpiresAt);
+}
+</code></pre>
+<p>ææä»åºç±åå¹³å°æ¡¥å¨ UI çº¿ç¨ä½¿ç¨ï¼å®ä¸æ¯è·¨çº¿ç¨å±äº«çå¹¶åéåãå¹³å°æ¡¥è¿è¦éªè¯æ¶æ¯æ¥æºå¹¶å¨ä½¿ç¨ç»ææ¶éæ°æ£æ¥å¯¼èªç¶æï¼ä»å¤å¶è¿ä¸ç±»ä¸è¶³ä»¥å®æææã</p>
+<p><code>web/demo/speech.html</code> å±ç¤ºè½åæ£æ¥åè°ç¨ãSDK é»è®¤ 15 ç§è¶æ¶ï¼è¾é¿æè¯»ç¤ºä¾æ¾å¼ä½¿ç¨ 120 ç§ï¼è¶æ¶å¹¶ä¸ä¿è¯ç³»ç»è¯­é³å·²åæ­¢ãAndroid å Apple åå«éè¿æ¡æ¶ç»å®çæ¶æ¯åå¤ééä¼ éææåç»æã</p>
+<h2 id="4-éªè¯">4. éªè¯</h2>
+<p>æ ¸å¿æµè¯è¦çç©ºå¼ãç©ºç½ãä¸­æãæå¤§é¿åº¦åè¶é¿è¾å¥ï¼ä»¥åææè¿æãå¯¼èªåæ´åéæ¾ï¼SDK æµè¯è¦çéè¯¯ä¼è¯åéå¤ææãè¿è¡åºç¨åï¼è¿éåå«æµè¯åæ­¢ãè¿ç»­è°ç¨ãå¯¼èªåæ¢ä»¥åç³»ç»æ²¡æå¯ç¨è¯­é³å¼æçæåµã</p>
+<p>ä¸ä¸ç¯ç ç©¶æ¬å°æéçè°åº¦åæéã</p>
+<p><a href="https://github.com/densen2014/DensenDock/tree/course/v2/chapter-16/docs/blog/00-foreword.md" target="_blank" rel="noopener nofollow">è¿åç³»åæ»åº</a></p>
+
+
+</div>
+<div id="MySignature" role="contentinfo">
+    <h4 id="å³èé¡¹ç®">å³èé¡¹ç®</h4>
+<p><font color="blue">FreeSql QQç¾¤ï¼4336577</font></p>
+<p><font color="blue">BA &amp; Blazor QQç¾¤ï¼795206915</font></p>
+<p><font color="blue">Maui Blazor ä¸­æç¤¾åº QQç¾¤ï¼645660665</font></p>
+<h4 id="ç¥è¯å±äº«è®¸å¯åè®®">ç¥è¯å±äº«è®¸å¯åè®®</h4>
+<p>æ¬ä½åéç¨ <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">ç¥è¯å±äº«ç½²å-éåä¸æ§ä½¿ç¨-ç¸åæ¹å¼å±äº« 4.0 å½éè®¸å¯åè®®</a> è¿è¡è®¸å¯ãæ¬¢è¿è½¬è½½ãä½¿ç¨ãéæ°åå¸ï¼ä½å¡å¿ä¿çæç« ç½²åAlexChowï¼åå«é¾æ¥ï¼ <a href="https://github.com/densen2014" target="_blank" rel="noopener">https://github.com/densen2014</a> ï¼ï¼ä¸å¾ç¨äºåä¸ç®çï¼åºäºæ¬æä¿®æ¹åçä½åå¡å¿ä»¥ç¸åçè®¸å¯åå¸ãå¦æä»»ä½çé®ï¼è¯·<a href="zhouchuanglin@gmail.com" target="_blank" rel="noopener">ä¸æèç³»</a> ã</p>
+<h4 id="è½¬è½½å£°æ">è½¬è½½å£°æ</h4>
+<p>æ¬ææ¥èªåå®¢å­ï¼ä½èï¼å¨åç³ <a href="https://www.cnblogs.com/densen2014/" target="_blank">AlexChow</a>ï¼è½¬è½½è¯·æ³¨æåæé¾æ¥ï¼<a href="https://www.cnblogs.com/densen2014/p/23922056" target="_blank">https://www.cnblogs.com/densen2014/p/23922056</a></p>
+<h4 id="alexchow">AlexChow</h4>
+<p><a href="https://www.toutiao.com/c/user/token/MS4wLjABAAAAGMBzlmgJx0rytwH08AEEY8F0wIVXB2soJXXdUP3ohAE/?" target="_blank" rel="noopener">ä»æ¥å¤´æ¡</a> | <a href="https://www.cnblogs.com/densen2014" target="_blank" rel="noopener">åå®¢å­</a> | <a href="https://www.zhihu.com/people/alex-chow-54" target="_blank" rel="noopener">ç¥ä¹</a> | <a href="https://gitee.com/densen2014" target="_blank" rel="noopener">Gitee</a> | <a href="https://github.com/densen2014?WT.mc_id=DT-MVP-5005078" target="_blank" rel="noopener">GitHub</a></p>
+
+<p><img src="https://img2023.cnblogs.com/blog/1980213/202302/1980213-20230201233143321-1727894703.png" alt="image" loading="lazy"></p>
+
+</div>
+<div class="clear"></div>
+
+            </div>
+            <div class="postDesc">posted @ 
+<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-17 09:11">2026-12-17 09:10</span>&nbsp;
+<a href="https://www.cnblogs.com/densen2014">AlexChow</a>&nbsp;
+éè¯»(<span id="post_view_count">0</span>)&nbsp;
+è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
+&nbsp;
+<a href="javascript:void(0)" onclick="AddToWz(23922056);return false;">æ¶è</a>&nbsp;
+<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fdensen2014%2Fp%2F23922056&amp;targetId=23922056&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
+</div>
+         ]]>
+    </description>
+    </item>
+<item>
     <title><![CDATA[ .NET Core å¼å¸¸å¤çåºæ¬å§¿å¿ (äº) ]]></title>
     <link>https://www.cnblogs.com/lmy5215006/p/23989839</link>
     <guid>25d9b2fdb0ae61c35d505c2d77e89409</guid>
@@ -215,169 +364,11 @@ app.UseStatusCodePages();    // è¦å¨ç«¯ç¹ãéææ
             <div class="postDesc">posted @ 
 <span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 17:28">2026-12-16 17:27</span>&nbsp;
 <a href="https://www.cnblogs.com/lmy5215006">å«æå®ä¸ç</a>&nbsp;
-éè¯»(<span id="post_view_count">0</span>)&nbsp;
+éè¯»(<span id="post_view_count">71</span>)&nbsp;
 è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
 <a href="javascript:void(0)" onclick="AddToWz(23989839);return false;">æ¶è</a>&nbsp;
 <a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Flmy5215006%2Fp%2F23989839&amp;targetId=23989839&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
-</div>
-         ]]>
-    </description>
-    </item>
-<item>
-    <title><![CDATA[ å¦ä½ç¨ scikit-learn å¤æ­æ¨¡åå¥½åï¼ä»scoreå°äº¤åéªè¯ ]]></title>
-    <link>https://www.cnblogs.com/wang_yb/p/23992659</link>
-    <guid>fc644813faf290c68faf29d157642a0c</guid>
-    <description>
-    <![CDATA[ 
-            <h1 class="postTitle">
-                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/wang_yb/p/23992659" title="åå¸äº 2026-12-16 17:10">
-    
-
-    <span role="heading" aria-level="2">å¦ä½ç¨ scikit-learn å¤æ­æ¨¡åå¥½åï¼ä»scoreå°äº¤åéªè¯</span>
-    
-
-</a>
-
-            </h1>
-            <div class="clear"></div>
-            <div class="postBody">
-                <div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
-<p>æ¨¡åè®­ç»å®ï¼è·åºä¸ä¸ªæ°ï¼è¿ä¸ªæ°å°åºè½ä¸è½ä¿¡ï¼å¾å¤æ¶åé£ä¸ªå¥½ççæ°å­åªå¨å½åè¿ä»½æ°æ®ä¸æç«ï¼æ¢ä¸ªååå°±å¡äºã</p>
-<p>scikit-learn ç»äºä¸å±å·¥å·ï¼æ¨¡åèªå¸¦ç <code>score</code>ãmetrics æ¨¡åçåç§ææ å½æ°ãäº¤åéªè¯é <code>scoring</code>ãè¿ç¯æå®ä»¬éä¸ªæå¼ï¼çæ¯å±è§£å³ä»ä¹å¤æ­ãåªéå®¹æè¸©åãæ°æ®åèæ¬å¨åç®å½ç <code>model_eval.py</code>ï¼æä¸­æææ°å­é½æ¯å®å®è·åºæ¥çã</p>
-<h1 id="1-ä¸è¡-score-ç»åºçå°åºæ¯ä»ä¹">1. ä¸è¡ score ç»åºçå°åºæ¯ä»ä¹</h1>
-<p>åçæçäºçé£ä¸ªãsklearn éæ¯ä¸ªè®­ç»å¥½çæ¨¡åé½æ <code>score</code> æ¹æ³ï¼ä¸è¡å°±è½åºæ°ï¼</p>
-<pre><code class="language-python">clf = RandomForestClassifier(n_estimators=100, random_state=42).fit(Xtr, ytr)
-acc = clf.score(Xte, yte)
-</code></pre>
-<p>è¿ä¸ªæ¹æ³å¨åç±»ååå½éå«ä¹ä¸ä¸æ ·ãåç±»è¿ååç¡®çï¼é¸¢å°¾è±ä¸è·åº 0.8889ãåå½è¿åçæ¯ RÂ²ï¼åä¸ä»½é¨åºè¥ä¸é¢æ°æ®ãååå¸æµè¯æ¯ 0.9847ï¼ççå¾å¥½ã</p>
-<p>ä½ææµè¯éæ¢ææ·¡å­£æ°æ®ââè¥ä¸é¢æ´ä½æäºä¸æªï¼ç¹å¾èå´æ²¡åââåç®ä¸æ¬¡ scoreï¼</p>
-<pre><code class="language-latex">åç±» score(é¸¢å°¾è±, RF) = 0.8889
-åå½ score(ååå¸æµè¯) = 0.9847
-åå½ score(æ·¡å­£æµè¯)  = -91.9640
-</code></pre>
-<p>RÂ² ç´æ¥æå° -91.9640ãè¿ä¸ªæ°æ²¡æä¸çï¼è´å¼æå³çæ¨¡åæ¯"ç´æ¥çåå¼"è¿å·®ãæ·¡å­£é£æ¹æ°æ®éï¼è¥ä¸é¢éå®¢æµæ¶¨å¾å¾æ¢ï¼æ¨¡åå´è¿ææºå­£çæçå»é¢æµï¼å®¢æµè¶å¤§éå¾è¶ç¦»è°±ï¼è¯¯å·®å¹³æ¹ä¸ç´¯å å°±æ¯è¿ä¸ªæ°ã</p>
-<p>æä»¥ <code>score</code> åªæ¯ä¸ªå¿«æ·å¥å£ï¼åç±»é»è®¤ç»åç¡®çï¼åå½é»è®¤ç» RÂ²ï¼å£å¾ä¸ä¸æ ·ï¼å®ååæµè¯åå¸é£ä¸å¥ï¼åå¸ä¸åæ°å­å°±å¯è½å¤±çã</p>
-<p>æ³è®¤çè¯ä¼°ï¼å¾å¾ä¸çå·ä½ææ åäº¤åéªè¯ã</p>
-<h1 id="2-åç¡®çéªäººçæ¶å">2. åç¡®çéªäººçæ¶å</h1>
-<p>score å¨åç±»éé»è®¤ç»åç¡®çï¼å¯åç¡®çæ¬èº«å°±ç±éªäººãæ¿æ¥éåå¼å¸¸æ£æµæ¥è¯´ï¼1000 å¼ åå­éåªæ 10 å¼ å¼å¸¸ï¼æµè¯éååºæ¥å¼å¸¸å æ¯ 1%ãè®­ç»ä¸ä¸ªé»è¾åå½ï¼</p>
-<pre><code class="language-python">pred = clf.predict(Xte)
-cm = confusion_matrix(yte, pred, labels=[0, 1])
-f1 = f1_score(yte, pred, pos_label=1, zero_division=0)
-</code></pre>
-<p>èæ¬æå°çç»æï¼</p>
-<pre><code class="language-latex">æ­£ç±»å æ¯(æµè¯é) = 0.0100
-accuracy = 0.9900
-æ··æ·ç©éµ:
- [[297   0]
- [  3   0]]
-          precision    recall  f1-score   support
-æ­£å¸¸å     0.9900    1.0000    0.9950       297
-å¼å¸¸å     0.0000    0.0000    0.0000         3
-weighted avg     0.9801    0.9900    0.9850       300
-</code></pre>
-<p>åç¡®ç 0.9900ï¼å¼å¸¸åå´ä¸ä¸ªé½æ²¡æå°ââæ··æ·ç©éµæåä¸è¡ 3 å¼ å¨è½å¨"å¤ææ­£å¸¸"é£ä¸åï¼å¼å¸¸ç±»çç²¾ç¡®çãå¬åçãF1 å¨æ¯ 0ã</p>
-<p>æ··æ·ç©éµç»æå¾æ´ç´è§ï¼å³ä¸è§é£ä¸ªæ¬è¯¥è£çå¼å¸¸åçæ ¼å­æ¯ç©ºçï¼</p>
-<img src="https://img2024.cnblogs.com/blog/83005/202612/83005-20261216170932776-1453226462.png" width="992" height="800" title="" crop="0,0,1,1" id="ubec5518e" class="ne-image">
-<p>è¿ä¸ä¸ªææ ååç­ä¸ä¸ªé®é¢ãç²¾ç¡®çé®"æ¨¡åå¤æå¼å¸¸çåå­éï¼æå å¼ çæ¯å¼å¸¸"ï¼å³å¿å«è¯¯æ¥ï¼å¬åçé®"ææçå¼å¸¸åéï¼æ¨¡åæªåºäºå å¼ "ï¼å³å¿å«æ¼æ¥ï¼F1 æ¯ä¸¤èçè°åå¹³åï¼ä¸è¾¹é«ä¸è¾¹ä½æ¶å®ä¼è¢«æä¸æ¥ï¼æ³ä¸¤å¤´å¼é¡¾å°±çå®ã</p>
-<p>è¿éæ¨¡åå¾çäºï¼æææåå­é½å¤ææ­£å¸¸ï¼æ­£å¸¸é£ç±»èªç¶å¨å¯¹ï¼å¼å¸¸é£ç±»å¨ä¸¢ï¼ç²¾ç¡®çåå¬åçå°±é½æäº 0ã</p>
-<p>æ´è¦å½çæ¯ weighted avg é£è¡ç F1 æ¯ 0.9850ï¼å®æåç±»æ ·æ¬æ°å æï¼297 å¼ æ­£å¸¸åæ 3 å¼ å¼å¸¸åç 0 ç¨éæäºã</p>
-<p>è¿ç§æ°æ®ä¸è¦çæ¯ä¸ç±»èªå·±çææ ï¼æèå¹²èç¯å°æ°ç±»çå¬åçã</p>
-<h1 id="3-roc-auc-å¥½çä¸ç­äºæå°äºå°æ°ç±»">3. ROC-AUC å¥½çï¼ä¸ç­äºæå°äºå°æ°ç±»</h1>
-<p>æ¨¡åå¶å®ç»çæ¯æ¦çï¼ä¸æ¯éé»å³ç½çæ ç­¾ãæ¢ä¸ªè§åº¦ï¼ç¨æ¦çç® ROC-AUC å PR-AUCï¼</p>
-<pre><code class="language-python">proba = clf.predict_proba(Xte)[:, 1]
-roc_auc_score(yte, proba), average_precision_score(yte, proba)
-</code></pre>
-<pre><code class="language-latex">roc_auc = 0.9877
-average_precision(PR-AUC) = 0.6325
-æ­£ç±»åºçº¿(å æ¯) = 0.0100
-éå¼=0.5: recall=0.0000 precision=0.0000
-éå¼=0.2: recall=0.3333 precision=0.5000
-éå¼=0.05: recall=0.6667 precision=0.2857
-</code></pre>
-<p>ROC-AUC 0.9877ï¼éå¸¸æ¼äº®ï¼PR-AUC æ¯ 0.6325ï¼åºçº¿åªæ 0.01ãä¸¤ä¸ªæ°é½ä¸éï¼ä½é»è®¤éå¼ 0.5 ä¸å¬åçæ¯ 0ââé£äºå¼å¸¸åçæ¦çå°±æ¯æ²¡å° 0.5ã</p>
-<p>æéå¼éå° 0.2ï¼å¬å 0.3333ãç²¾ç¡®çè¿æ 0.5ï¼éå° 0.05ï¼å¬åæ¶¨å° 0.6667ï¼ç²¾ç¡®çå´æå° 0.2857ï¼è¯¯æ¥å¼å§åå¤ã</p>
-<p>æè¿ä¸¤æ¡æ²çº¿ç»åºæ¥ï¼å·®å«ä¸ç¼è½çåºæ¥ï¼ROC ç¨³ç¨³è´´çå·¦ä¸è§ï¼PR å´æ¯é¯é½¿ç¶ä¸è·¯å¾ä¸æã</p>
-<img src="https://img2024.cnblogs.com/blog/83005/202612/83005-20261216170933046-162633965.png" width="1792" height="768" title="" crop="0,0,1,1" id="u9ec5170f" class="ne-image">
-<p>ä¸¤æ¡æ²çº¿ççä¸è¥¿ä¸ä¸æ ·ãROC çæ¨ªè½´æ¯è¯¯æ¥çï¼æ­£ç±»åªæ 1% æ¶ï¼åæ¯éé£ 297 å¼ æ­£å¸¸åè®©è¯¯æ¥çæ¶¨å¾å¾æ¢ï¼æ²çº¿å®¹ææ¾å¾å¥½çï¼PR æ²çº¿åªç¯é¢æµä¸ºæ­£çé£ä¸æ¹ï¼å¤å°æ¯çå¼å¸¸ä¸ç®äºç¶ï¼åºçº¿å°±æ¯æ­£ç±»å æ¯ 0.01ã</p>
-<p>æä»¥ ROC-AUC é«åªè¯´ææ¨¡åè½ææ­£è´æ ·æ¬æå¼ï¼ä¸ä»£è¡¨é»è®¤éå¼ä¸è½ç¨ï¼PR-AUC å¨æä¸å¹³è¡¡æ¶æ´è´´å°æ°ç±»ççå®è¡¨ç°ã</p>
-<p>éå¼æåè¿å¾æä¸å¡è½å¿å¤å°è¯¯æ¥æ¥å®ââè´¨æ£æ¼æ£ä»£ä»·é«å°±å¾ä¸åéå¼ï¼é£æ§è¯¯æ¦ç¦äººå°±æéå¼æä¸å»ã</p>
-<h1 id="4-åå½ç-msemae-è¿æ¯-r">4. åå½ç MSEãMAE è¿æ¯ RÂ²</h1>
-<p>åç±»è¯´å®çåå½ãè¿æ¯é¨åºè¥ä¸é¢ï¼é¢æµå¼æ¿æ¥ç®ä¸ä¸ªææ ï¼</p>
-<pre><code class="language-python">mean_squared_error(yte, pred), mean_absolute_error(yte, pred), r2_score(yte, pred)
-</code></pre>
-<pre><code class="language-latex">å¹²åæµè¯é:       MSE=63.94   RMSE=8.00   MAE=6.64   R2=0.9747
-æºå¥ 1 æ¡å½éçè¥ä¸é¢: MSE=1122.34 RMSE=33.50  MAE=11.60  R2=0.6113
-</code></pre>
-<p>åªæ¹äºä¸æ¡æ°æ®ââæå¤©è¥ä¸é¢å°å½ä¸ä½ââMSE ä» 63.94 çªå° 1122.34ï¼æ¶¨äºåå åï¼RMSE ä» 8.00 å° 33.50ï¼MAE åªä» 6.64 å° 11.60ï¼RÂ² ä» 0.9747 æå° 0.6113ã</p>
-<p>æé¢æµçº¿åæ ·æ¬ç»åºæ¥ï¼é£ä¸ªçº¢ç¹å°±æ¯è¢«å°å½ä¸ä½çåå­ï¼å®å­¤é¶é¶æå¨æåçº¿ä¸ç¾å¤åå¼å¤ï¼</p>
-<img src="https://img2024.cnblogs.com/blog/83005/202612/83005-20261216170932822-1399036669.png" width="1312" height="832" title="" crop="0,0,1,1" id="u154288ac" class="ne-image">
-<p>å·®å«å¨å¹³æ¹ä¸ãé£æ¡éæ°æ®å·®äºä¸ç¾å¤ï¼å¹³æ¹åæ¯ä¸ä¸å¤ï¼MSE æ¯è¯¯å·®å¹³æ¹çå¹³åï¼ç´æ¥è¢«å®æèµ·æ¥ï¼MAE åªæç»å¯¹å¼ç®ï¼ä¸ç¾å¤å°±æ¯ä¸ç¾å¤ï¼æå° 30 æ¡éå½±åæéã</p>
-<p>RMSE æ¯ MSE å¼æ¹ï¼åä½åå°äº"å"ï¼æ¯ MSE å¥½è¯»ï¼ä½æ¾å¤§è¯¯å·®çæ¯çè¿å¨ã</p>
-<p>æä»¥æ°æ®éæå½éãææç«¯å¼ï¼ç MAE æ´è¸å®ï¼ç¡®è®¤æ°æ®å¹²åãåæ³éç½å¤§åå·®ï¼åç MSE æ RMSEã</p>
-<p>RÂ² æ²¡éçº²ï¼è¯´çæ¯æ¯çåå¼å¥½å¤å°ï¼éåå¨åä¸æ¹æ°æ®ä¸æ¨ªåæ¯å ç§æ¨¡åï¼å«æ¿å®è·¨æ°æ®éæ¯ââä¸¤ä¸ªæ°æ®éçæ³¢å¨æ¬æ¥å°±ä¸ä¸æ ·ã</p>
-<h1 id="5-ä¸æ¬¡ååçå¶ç¶æ§">5. ä¸æ¬¡ååçå¶ç¶æ§</h1>
-<p>åé¢é½æ¯åä¸æ¬¡å°±ä¸ç»è®ºï¼å¯æ¢ä¸æ¬¡ååæ°å­å°±å¨è·³ï¼</p>
-<pre><code class="language-python">scores = cross_val_score(clf, X, y, cv=5, scoring="accuracy")
-</code></pre>
-<pre><code class="language-latex">åæ¬¡åå(æ¢ random_state):
-  seed=0: 1.0000   seed=1: 0.9778   seed=2: 1.0000
-  seed=3: 0.9333   seed=4: 0.9333
-5æäº¤åéªè¯: [0.9667 0.9667 0.9333 0.9667 1.    ]
-åå¼=0.9667 æ åå·®=0.0211 åå¼Â±2std=[0.9245, 1.0088]
-</code></pre>
-<p>æäºæ¬¡ç»ææææ±å­ï¼æ©çº¿æ¯äº¤åéªè¯çåå¼ãæµè²å¸¦æ¯åå¼Â±2 åæ åå·®ï¼åæ¬¡ååçæ±å­è·³å¾å¾ææ¾ï¼</p>
-<img src="https://img2024.cnblogs.com/blog/83005/202612/83005-20261216170933009-1430799550.png" width="1312" height="800" title="" crop="0,0,1,1" id="ua51e34d0" class="ne-image">
-<p>åä¸ä¸ªæ¨¡åãåä¸ä»½æ°æ®ï¼åªæ¢éæºç§å­ï¼åç¡®çå¨ 0.9333 å° 1.0000 ä¹é´æãä½ è¦æ¯æ°å¥½æ½å° seed=0ï¼å°±ä»¥ä¸ºæ¨¡åæ»¡åäºï¼æ½å° seed=3ï¼åè§å¾å®ä¸è¡ãå¶å®æ¨¡åæ²¡åï¼æ¯æµè¯éæ¢äºã</p>
-<p>5 æäº¤åéªè¯ææ°æ®è½®æµå½æµè¯éï¼æ¯æé½ç®ä¸æ¬¡ï¼ç»åºåå¼ 0.9667 åæ åå·® 0.0211ï¼æ¯åæ¬¡é£ä¸ªæ°å­å¯é ã</p>
-<p>æ åå·®è¿åè¯ä½ ç¨³ä¸ç¨³ï¼è¿é 0.0211 ä¸ç®å¤§ï¼è¯´ææ¨¡åæ¢æ¹æ¬¡è¡¨ç°å·®ä¸å¤ï¼è¦æ¯æ åå·®å²å° 0.1 ä»¥ä¸ï¼åå¼åå¥½ä¹å¾çä¸ªå¿ç¼ï¼å¤åæ¯æ¨¡åææ°æ®ï¼æèæä¸æéèçé¾åçæ ·æ¬ã</p>
-<p>äº¤åéªè¯çä¸ä¸çè¶è¿ 1 ä¹å«å¥æªï¼é£æ¯åå¼Â±2 åæ åå·®çä¼°ç®åºé´ï¼ä¸æ¯åç¡®ççè½è¶è¿ 1ã</p>
-<p>å¦å¤ååé¢é£ç§ 1% å¼å¸¸çæ°æ®ï¼åååäº¤åéªè¯é½è¦ç¨åå±ççæ¬ï¼ä¿è¯æ¯æçå¼å¸¸æ¯ä¾å·®ä¸å¤ï¼ä¸ç¶æä¸ææ½ä¸å°å¼å¸¸ï¼ææ ç´æ¥å¤±çã</p>
-<h1 id="6-å«è®©é¢å¤çå·çç­æ¡">6. å«è®©é¢å¤çå·çç­æ¡</h1>
-<p>äº¤åéªè¯éè¿æä¸ªæ´éè½çåï¼é¢å¤çç fit æ¾å¨åªãæ¿ä¸å¼  300 ä¸ªå­æ®µçå®½è¡¨åå®éªï¼æ ç­¾åå­æ®µæ¬æ¥é½æ¯éæºçï¼çº¯åªå£°ã</p>
-<p>åå¨å¨éæ°æ®ä¸æåºè·æ ç­¾æç¸å³ç 8 ä¸ªå­æ®µï¼åååè®­ç»ï¼</p>
-<pre><code class="language-python">X_top = SelectKBest(f_classif, k=8).fit_transform(X, y)   # éï¼å¨éæ
-pipe = make_pipeline(SelectKBest(f_classif, k=8), LogisticRegression())  # å¯¹
-</code></pre>
-<pre><code class="language-latex">åå¨éæç¹å¾ååå: accuracy=0.6889
-Pipeline åªå¨è®­ç»ææ: accuracy=0.5444
-æ³æ¼ç 5æ accuracy=0.6433 (+/- 0.0573)
-æ­£ç¡®ç 5æ accuracy=0.4867 (+/- 0.0542)
-</code></pre>
-<p>å¨éæå®ååï¼åç¡®ç 0.6889ï¼ç¨ Pipeline è®©ç¹å¾éæ©åªå¨è®­ç»æ fitï¼åç¡®çæå° 0.5444ã5 æå£å¾ä¸ä¹ä¸æ ·ï¼0.6433 å¯¹ 0.4867ãæ°æ®æ¬æ¥æ¯åªå£°ï¼æ­£ç¡®åæ³å°±è¯¥æ¥è¿éæºçç 0.5ã</p>
-<p>é£ 0.14 çèé«åªæ¥çï¼å¨éæç¹å¾æ¶ï¼æµè¯éçæ ç­¾å·²ç»åä¸äºéæ©ââæåºæ¥çå­æ®µéæ··è¿äºåªå¨æµè¯éä¸å¶ç¶ç¸å³çåªå£°ï¼ç­äºæåå·çäºç­æ¡ã</p>
-<p>ç¼©æ¾ãç¼ç ãç¹å¾éæ©è¿ç±»é¢å¤çï¼fit é½å¾å³å¨è®­ç»æéï¼Pipeline å¹²çå°±æ¯è¿ä»¶äºã</p>
-<h1 id="7-æ±æ»">7. æ±æ»</h1>
-<p>æä¸é¢è¿äºæ¼æä¸ä¸ªå¥å£ï¼ä¸æ¬¡è·åºå¤ä¸ªææ ï¼</p>
-<pre><code class="language-python">scoring = {"accuracy": "accuracy", "precision": "precision",
-           "recall": "recall", "f1": "f1", "roc_auc": "roc_auc"}
-res = cross_validate(pipe, X, y, cv=cv, scoring=scoring)
-</code></pre>
-<p>è¿æ¯é£æ¹å¼å¸¸åæ°æ®ï¼5 æäº¤åéªè¯çç»æï¼</p>
-<pre><code class="language-latex">accuracy   = 0.9910 (+/- 0.0020)
-precision  = 0.2000 (+/- 0.4000)
-recall     = 0.1000 (+/- 0.2000)
-f1         = 0.1333 (+/- 0.2667)
-roc_auc    = 0.9030 (+/- 0.1272)
-</code></pre>
-<p>æè¿äºä¸ªææ ç»å¨ä¸å¼ å¾ä¸ï¼é«ä½åæ³¢å¨ä¸èµ·çï¼æ¯ç¯ä¸è¡æ°å­æ¸æ¥ï¼</p>
-<img src="https://img2024.cnblogs.com/blog/83005/202612/83005-20261216170933005-137718475.png" width="1376" height="832" title="" crop="0,0,1,1" id="u9caeca76" class="ne-image">
-<p>ä¸²èµ·æ¥çè·¯å­å°±æ¯ï¼åæé¢å¤çåæ¨¡åè£è¿ Pipelineï¼åç¨ cross_validate é scoring ä¸æ¬¡ç®å¨ï¼ååç¨åå±äº¤åéªè¯åä½ç±»å«æ¯ä¾ã</p>
-<p>è·å®åçå°æ°ç±»ç recall å F1ââè¿é recall åªæ 0.1000ãF1 æ¯ 0.1333ï¼accuracy é£ 0.9910 å°±åªæ¯ä¸ªèæ¯æ¿ãåç ROC-AUC å¤æ­æåºè½åï¼æåç¯ä½æ åå·®ï¼precision çæ åå·® 0.4000 é¡¶å°äºåå¼ä¸¤åï¼è¯´ææçæä¸ä¸ªæ­£ç±»é½æ²¡æå°ï¼è¿ä¸ªææ æ ¹æ¬ä¸ç¨³ï¼å«æ¿åå¼å½ç»è®ºã</p>
-
-
-</div>
-<div class="clear"></div>
-
-            </div>
-            <div class="postDesc">posted @ 
-<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 17:10">2026-12-16 17:10</span>&nbsp;
-<a href="https://www.cnblogs.com/wang_yb">wang_yb</a>&nbsp;
-éè¯»(<span id="post_view_count">0</span>)&nbsp;
-è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
-&nbsp;
-<a href="javascript:void(0)" onclick="AddToWz(23992659);return false;">æ¶è</a>&nbsp;
-<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fwang_yb%2Fp%2F23992659&amp;targetId=23992659&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
 </div>
          ]]>
     </description>
@@ -455,8 +446,8 @@ roc_auc    = 0.9030 (+/- 0.1272)
             <div class="postDesc">posted @ 
 <span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 16:50">2026-12-16 16:50</span>&nbsp;
 <a href="https://www.cnblogs.com/JuiceData">JuiceFS</a>&nbsp;
-éè¯»(<span id="post_view_count">0</span>)&nbsp;
-è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
+éè¯»(<span id="post_view_count">36</span>)&nbsp;
+è¯è®º(<span id="post_comment_count">1</span>)&nbsp;
 &nbsp;
 <a href="javascript:void(0)" onclick="AddToWz(23992262);return false;">æ¶è</a>&nbsp;
 <a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2FJuiceData%2Fp%2F23992262&amp;targetId=23992262&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
@@ -622,7 +613,7 @@ groups:
 		<div class="postDesc">posted @ 
 <span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 16:05">2026-12-16 16:05</span>&nbsp;
 <a href="https://www.cnblogs.com/bolingcavalry">ç¨åºåæ¬£å®¸</a>&nbsp;
-Views(<span id="post_view_count">0</span>)&nbsp;
+Views(<span id="post_view_count">65</span>)&nbsp;
 Comments(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
 <a href="javascript:void(0)" onclick="AddToWz(23989982);return false;">æ¶è</a>&nbsp;
@@ -980,7 +971,7 @@ curl -I https://www.example.com/
 			posted on 
 <span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 14:44">2026-12-16 14:43</span>&nbsp;
 <a href="https://www.cnblogs.com/yaqiangliu">å¼ºå¥Linux</a>&nbsp;
-éè¯»(<span id="post_view_count">98</span>)&nbsp;
+éè¯»(<span id="post_view_count">167</span>)&nbsp;
 è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
 <a href="javascript:void(0)" onclick="AddToWz(23990194);return false;">æ¶è</a>&nbsp;
@@ -1482,8 +1473,8 @@ while (needRepair &amp;&amp; repairRounds &lt; Math.max(1, maxReplanRounds)) {
             <div class="postDesc">posted @ 
 <span id="post-date" data-last-update-days="0.03611111111111111" data-date-updated="2026-12-16 15:04">2026-12-16 14:12</span>&nbsp;
 <a href="https://www.cnblogs.com/futureF">èæ³¥æé¦æ</a>&nbsp;
-éè¯»(<span id="post_view_count">39</span>)&nbsp;
-è¯è®º(<span id="post_comment_count">1</span>)&nbsp;
+éè¯»(<span id="post_view_count">69</span>)&nbsp;
+è¯è®º(<span id="post_comment_count">2</span>)&nbsp;
 &nbsp;
 <a href="javascript:void(0)" onclick="AddToWz(23989748);return false;">æ¶è</a>&nbsp;
 <a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2FfutureF%2Fp%2F23989748&amp;targetId=23989748&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
@@ -1712,7 +1703,7 @@ SMOKE_OK
             <div class="postDesc">posted @ 
 <span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 12:29">2026-12-16 12:28</span>&nbsp;
 <a href="https://www.cnblogs.com/hnzhengfy">æ©å­å®¶</a>&nbsp;
-éè¯»(<span id="post_view_count">142</span>)&nbsp;
+éè¯»(<span id="post_view_count">207</span>)&nbsp;
 è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
 <a href="javascript:void(0)" onclick="AddToWz(23921091);return false;">æ¶è</a>&nbsp;
@@ -1722,16 +1713,16 @@ SMOKE_OK
     </description>
     </item>
 <item>
-    <title><![CDATA[ MQTT åè®®åç | 27 ä¸ªå±æ§ï¼åªæ 0x26 è½èªç±ç¨ ]]></title>
-    <link>https://www.cnblogs.com/hugogoos/p/23900231</link>
-    <guid>e5b0236c2a27ad3fbfa4d9a6b1c50190</guid>
+    <title><![CDATA[ [æ¶é´åºå/ç®æ³/æ°çç»è®¡/æ¦çè®º] K-Sigma å¼å¸¸æ£æµç®æ³ ]]></title>
+    <link>https://www.cnblogs.com/know-data/p/23990096</link>
+    <guid>4052d70a6bdda0a3b8eb354064d9bf48</guid>
     <description>
     <![CDATA[ 
             <h1 class="postTitle">
-                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/hugogoos/p/23900231" title="åå¸äº 2026-12-16 12:13">
+                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/know-data/p/23990096" title="åå¸äº 2026-12-16 23:17">
     
 
-    <span role="heading" aria-level="2">MQTT åè®®åç | 27 ä¸ªå±æ§ï¼åªæ 0x26 è½èªç±ç¨</span>
+    <span role="heading" aria-level="2">[æ¶é´åºå/ç®æ³/æ°çç»è®¡/æ¦çè®º] K-Sigma å¼å¸¸æ£æµç®æ³</span>
     
 
 </a>
@@ -1740,689 +1731,425 @@ SMOKE_OK
             <div class="clear"></div>
             <div class="postBody">
                 <div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
-<p>æ¬æè®¨è®ºèå´ï¼å±æ§æ®µæä¹ç¼ç ã27 ä¸ªå±æ§åå½åªç±»æ¥æãé»è®¤å¼æ¯ä»ä¹ãçº¿ä¸ãä¼ äºæ²¡å°ãæä¹å®ä½ãå±äº«è®¢éãä¸»é¢å«åãReceive Maximum çä¸å¡å»ºæ¨¡ä¸å±å¼ï¼åªè®²å®ä»¬å¯¹åºçå±æ§å­èã</p>
-<h1 id="ä¸ä¸æ¡-publish-éæ¶å¤±ç-traceid">ä¸ãä¸æ¡ PUBLISH éæ¶å¤±ç traceId</h1>
-<p>ç¬¬ä¸æ¬¡ç¢°å°è¿ä¸ªé®é¢ï¼æ¯å¨ä¸æ¡è®¢åæ¶æ¯ä¸ï¼åå¸ç«¯æ¿å° PUBACKï¼åå ç  <code>0x00</code>ï¼è®¢éç«¯æ <code>UserProperties</code> æåºæ¥ï¼ç©ºçï¼Broker æ¥å¿å¹²åå¾åå¸¸ãpayload ä¸ä¸ªå­èæ²¡å°ï¼åªæå¡è¿å»çé£å¯¹ <code>UserProperty("traceId", "...")</code> ä¸è§äºã</p>
-<p>è¿ä»¶äºé¾æ¥ï¼å ä¸ºåä¸ä¸ªç°è±¡èåè³å°äºæ¡äºä¸ç¸å¹²çæºå¶ï¼</p>
-<ol>
-<li><strong>å¯¹ç«¯ä¸æ¯ 5.0ã</strong> 3.1.1 çå¯åæ¥å¤´å¨ Packet Identifier ä¹åç´æ¥ç»æï¼æ²¡æå±æ§æ®µè¿ä¸ªç»æãåä¸ä¸²å­èï¼5.0 è§£æå¨è¯»åºãå±æ§æ®µ + payloadãï¼3.1.1 è§£æå¨åªçå°ä¸æ®µæ¬è¯¥å±äº payload çéçå­èãå±æ§è½ä¸è½è¢«çè§ï¼æ¡æé£ä¸å»å°±å®æ­»äºã</li>
-<li><strong>å±æ§æå¨äº CONNECT ä¸ã</strong> è§èä¸è¦æ±æå¡ç«¯æ CONNECT éç User Property å¸¦å°ä»»ä½åç»­æ¥æã<code>tenant: acme</code> åªå°äº Brokerï¼è¢«å½æè¿æ¥åæ°æ®è®°äºä¸ä¸ã</li>
-<li><strong>å±æ§æéäºæ¥æã</strong> æ¯å¦æ <code>0x23 Topic Alias</code> å¡è¿ CONNACKãæè§èï¼æ è¯ç¬¦ä¸æ¥æä¸å¹éå°±æ¯ Malformed Packetï¼å¯¹ç«¯å¿é¡»ç¨ <code>0x81</code> æ­å¼ï¼ä¸ªå«å®ç°ä¼æ¾è¿ï¼é£å±äºå®ç°ç¼ºé·ï¼ä¸è½å½å¯ä¾èµè¡ä¸ºãå¤æ°å®¢æ·ç«¯åºå¨åéç«¯ä¸åè¿é¡¹æ ¡éªï¼æä»¥æ»æ¯å°äºçº¿ä¸ææ´é²ã</li>
-<li><strong>å®¢æ·ç«¯æè¯æ­ä¿¡æ¯å³äºã</strong> CONNECT ç <code>0x17 Request Problem Information</code> è®¾ä¸º 0 åï¼æå¡ç«¯ä¸å¾å¨ç¡®è®¤ç±»æ¥æéå¸¦ Reason String åè¯æ­æ§ User Propertyãåå ç éé¶ä½æå­ä¸ºç©ºï¼å¾å¾å°±æ¯è¿ä¸ªå¼å³ã</li>
-<li><strong>ä¸­é´çæ¡¥æ¥æè§åå¼ææ²¡éä¼ ã</strong> ä¸¤ç«¯é½æ¯ 5.0ï¼å±æ§å¨åå¸ç«¯åºç«æ¥æéè¿å¨ï¼å¨ Broker åºç«æ¥æéæ²¡äºã</li>
-</ol>
-<p>æä¸æ¡è¯¯è¯»æµä¼ å¾å¹¿ï¼<strong>ãåè®®åè®¸æ¥æ¶æ¹å¿½ç¥ä¸è®¤è¯çå±æ§ãå¹¶ä¸æç«ã</strong> æ è¯ç¬¦ä¸å¨è¯¥æ¥æçåæ³éååãå¼çæ°æ®ç±»åä¸ç¬¦ãé¤ User Property å¤åä¸æ è¯ç¬¦éå¤åºç°ï¼é½å¤ Malformed Packetï¼ç¨ <code>0x81</code> æ­å¼ãçæ­£ä¼ãæ æ¥éå°æ¶å¤±ãçï¼æ¯é£äº<strong>ä½ç½®åæ³ä½å¯¹æ¹ä¸åå¸¦</strong>çæåµââCONNECT ä¸ç User PropertyãBroker æªå®ç°çå¯éè½åãè¢« RPI æ¸æçè¯æ­å±æ§ãè¢«ä¸­é´å±å¥æçå±æ§æ®µãä¸¤ç±»ãæ¶å¤±ãçå¤ç½®æ¹å¼ç¸åï¼æ··å¨ä¸èµ·æ¥åªä¼å¨åå°æè½¬ã</p>
-<p>å­æ¡å¤æ®ï¼ä»æå®¹æå¤éçä¸æ¡å¼å§ï¼</p>
-<ol>
-<li>å±æ§é¿åº¦å­èæ¯ <code>0x00</code>ï¼è¯´æè¿æ¡æ¥ææ ¹æ¬æ²¡åå±æ§ï¼ä¸æ¯å±æ§ä¸¢äºã</li>
-<li>PUBLISH éæ User Property ä½è®¢éç«¯è¯»ä¸å°ï¼åæ¥å¯¹ç«¯åè®®çæ¬ï¼åæ¥è®¢éç«¯åºæ¯å¦æ´é² <code>UserProperties</code>ï¼æåæ¥ Broker åºç«æ¥æéè¿å¨ä¸å¨ã</li>
-<li>Reason String ä¸ºç©ºä½åå ç éé¶ï¼åæ¥ CONNECT ç <code>0x17</code> æ¯ä¸æ¯ 0ï¼å®æä¸ä¸ªè±åæ¥æã</li>
-<li>å±æ§æ»é¿åº¦åå®éå±æ§å­èå¯¹ä¸ä¸ï¼ä¸å®æ¯åé¿æ´æ°è§£ç éäºââå±æ§é¿åº¦ä¸æ¯åºå® 1 å­èã</li>
-<li>Broker æ¶ä¸äºå´ãæ²¡ååºãï¼åç¡®è®¤è¿ä¸ªæ è¯ç¬¦æ¯å¦åè®¸åºç°å¨è¿ç±»æ¥æéï¼åç¡®è®¤è¿ä¸ª Broker çæ¬æ¯å¦å®ç°äºå®ã</li>
-<li>é¤ User Property å¤ï¼åä¸å±æ§æ®µéä»»ä½æ è¯ç¬¦éå¤åºç°é½æ¯éæ³æ¥æï¼ç´æ¥æ­è¿ï¼è¿æ¯èªå®ä¹å°è£æå®¹æè¸©çä¸æ¡ã</li>
-</ol>
-<h1 id="äºå±æ§æ®µçå­èè§å">äºãå±æ§æ®µçå­èè§å</h1>
-<p>å±æ§æ®µçè§ååªæä¸å±ï¼é¿åº¦æä¹ç®ãæ è¯ç¬¦å½è°ãå¼æä¹ç¼ç ãä¸å±ééä¸å±ï¼åé¢ææå­æ®µè·çéä½ã</p>
-<h2 id="21-å½¢ç¶ä¸å­èå¨æ¯">2.1 å½¢ç¶ä¸å­èå¨æ¯</h2>
-<p>å¸¦å±æ§æ®µçæ¥æä¸å± 13 ç±»ï¼CONNECTãCONNACKãPUBLISHãPUBACKãPUBRECãPUBRELãPUBCOMPãSUBSCRIBEãSUBACKãUNSUBSCRIBEãUNSUBACKãDISCONNECTãAUTHï¼å®ä»¬çå¯åæ¥å¤´æåä¸ä¸ªå­æ®µå°±æ¯å±æ§æ®µï¼CONNECT ç Payload éå¦æä¸ä»½ç¬ç«ç Will Propertiesï¼ä¸å±äºä¸»å±æ§æ®µãPINGREQ / PINGRESP æ²¡æå±æ§æ®µã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000608839-308446617.png" alt="" loading="lazy"></p>
-<p>ä¸ä¸ªè¾¹çï¼å±æ§é¿åº¦<strong>ä¸åå«èªå·±å ç¨çå­è</strong>ï¼<strong>æ²¡æå±æ§æ¶å±æ§é¿åº¦å¿é¡»å 0ï¼ä¸è½çç¥</strong>ï¼<code>[MQTT-2.2.2-1]</code>ï¼ï¼åä¸æ®µåä¸åæ è¯ç¬¦é¡ºåºæ å³ï¼åä¸æ è¯ç¬¦ï¼User Property é¤å¤ï¼ä¸å¾éå¤ã</p>
-<p>å±æ§æ®µæ¾å¨å¯åæ¥å¤´æ«å°¾ãpayload ä¹åï¼æ¯ä¸ºäºè®©æ å±æ§çæ¥æåªå¤ä¸ä¸ª <code>0x00</code>ï¼èå®¢æ·ç«¯æå¤è¯»å°ä¸ä¸ªå¤ä½çåå¯¼å­èï¼ä¸ä¼éä½å°å³å®è·¯ç±åå»éç Topic NameãPacket Identifierãæ è¯ç¬¦ç¨åé¿æ´æ°åæ¯çä½éï¼ç¼å·ä¸æ¦çªç ´ 127ï¼èå®ç°ä¼æãæ è¯ç¬¦ä¸è®¤è¯ãå¤éæ³ï¼èä¸æ¯è¯¯è¯»æåæ³å±æ§ââå®å¯æ­è¿ï¼ä¸å¯éè§£ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000612215-1570899058.png" alt="" loading="lazy"></p>
-<p>è½æè¿åç§æåµåå¼ï¼æéå°±ä¸ç¨çï¼å±æ§é¿åº¦ç¨åé¿æ´æ°è§£ä¸å¼ â æ­è¿ï¼æ è¯ç¬¦ä¸å±äºè¯¥æ¥ææå¼ç±»åä¸ç¬¦ â Malformed Packetï¼CONNACK / DISCONNECT å¸¦ <code>0x81</code> æ­å¼ï¼é User Property æ è¯ç¬¦éå¤ â æ­è¿ï¼ä½ç½®åæ³ä½å¯¹æ¹ä¸åå¸¦ â åä¸ªå±æ§æ¶å¤±ï¼æ æ¥éï¼æé¾æ¥ã</p>
-<h2 id="22-ä¸ç§æ°æ®ç±»å">2.2 ä¸ç§æ°æ®ç±»å</h2>
-<p>æ¯ä¸ªæ è¯ç¬¦åºå®ç»å®ä¸ç§ç±»åï¼ç±»åéäºå°±æ¯ Malformed Packetããåæ¡å¼éãåªç®è¿æ¡å±æ§æ¬èº«ï¼å« 1 å­èæ è¯ç¬¦ï¼ï¼ä¸å«æ´æ®µåç¼ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000615444-1006715531.png" alt="" loading="lazy"></p>
-<p>æ´æ®µè¿è¦åå ä¸ä¸ªé¿åº¦åç¼ï¼1~4 å­èï¼ãä¸ä¸ª <code>0x01</code> åªè± 2 å­èï¼ä¸å¯¹ <code>traceId</code> å  32 ä½å¼è¦è± 44 å­èï¼å·®äºååãå±æ§æ¯ææ¡è®¡çåºå®å¼éï¼è· payload æ å³ï¼å°æ¶æ¯åºæ¯ä¸å¾æç¼ã</p>
-<h2 id="23-å±æ§é¿åº¦æ¯åé¿æ´æ°æä¹è§£æä¹èªæ¥">2.3 å±æ§é¿åº¦æ¯åé¿æ´æ°ï¼æä¹è§£ãæä¹èªæ¥</h2>
-<p>åé¿æ´æ°çè§åï¼æ¯å­èä½ 7 ä½æ¯æææ°æ®ï¼æé«ä½æ¯ç»­ä½ï¼<code>1</code> è¡¨ç¤ºåé¢è¿æå­èï¼æå¤ 4 å­èã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000618651-382332384.png" alt="" loading="lazy"></p>
-<p>ä¸ä¸ªåªå¸¦ä¸å¯¹ User Propertyãé®ä¸º <code>traceId</code>ãå¼ä¸º <code>demo-01</code> çå±æ§æ®µï¼éå­èå¦ä¸ï¼</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000622023-2059521776.png" alt="" loading="lazy"></p>
-<p>èªæ¥ä¸¤æ­¥ï¼åæ <code>1 + (2+keyLen) + (2+valueLen)</code> ç®åºæé¿åº¦ï¼åçé¿åº¦å­èæ¯å¦ç­äºå®ã<code>traceId</code> æ¯ <code>74 72 61 63 65 49 64</code>ï¼7 å­èï¼ï¼<code>demo-01</code> æ¯ <code>64 65 6D 6F 2D 30 31</code>ï¼7 å­èï¼ï¼<code>1 + 9 + 9 = 19</code>ï¼å¯¹å¾ä¸ã</p>
-<p>ä¸¤å¥é¿åº¦ç¼ç ä¸æ¯ä¸å¥ä¸è¥¿ï¼<strong>æ´æ®µç¨åé¿æ´æ°ï¼æ¯ä¸ª UTF-8 å­ç¬¦ä¸²èªå¸¦ 2 å­èå¤§ç«¯å®é¿åç¼</strong>ï¼ä¸ Topic Name ä¸è´ï¼ãææ··å°±å·® 1 ä¸ªå­èï¼åé¢å¨é¨å­æ®µéä½ã</p>
-<p>è·¨è¿ 127 å­èæ¶åç¼å 2 å­èï¼<code>é¿åº¦ 127 â 7F</code>ã<code>é¿åº¦ 128 â 80 01</code>ï¼åå®¹å¤ 1 å­èï¼åç¼ä¹å¤ 1 å­èãä½<strong>æ¥æç Remaining Length æ¯å¦ä¹è·çå¤ 1 å­èï¼åå³äºæ´æ¡æ¥ææ¯å¦è·¨è¿ 128 å­è</strong>ï¼å°æ¥æéä¸¤ä¸ªé¿åº¦å­æ®µåæ¶æ¶¨ï¼å¤§ payload éä¸ä¸å®ã</p>
-<h2 id="24-è°å¨åè°å¨è¯»">2.4 è°å¨åãè°å¨è¯»</h2>
+<h1 id="0-åº">0 åº</h1>
 <ul>
-<li><strong>å®¢æ·ç«¯åºåå</strong>ï¼ç®æ»é¿ â åé¿åº¦ï¼åé¿æ´æ°ï¼â éä¸ªåãæ è¯ç¬¦ â å¼ãï¼å¾®ç§çº§ã</li>
-<li><strong>Broker è§£æ</strong>ï¼è¯»é¿åº¦ â æ ¡éªãæ¯å¦å±äºè¯¥æ¥æ / ç±»åæ¯å¦å¹é / æ¯å¦éå¤ãâ éæ³æ <code>0x81</code> æ­å¼ã</li>
-<li><strong>Broker è½¬å</strong>ï¼éæ°åºåååºç«æ¥æï¼é¨åå±æ§æç­ç¥æ¹åââSession Expiry Interval æå®éç­ç¥åå¡«ãMessage Expiry Interval æå·²æµéæ¶é´éåãMaximum QoS / Server Keep Alive / Assigned Client Identifier ç±æå¡ç«¯å¡«ã</li>
-<li><strong>è®¢éç«¯ååºåå</strong>ï¼è§£æåæ´é²ç»ä¸å¡ APIï¼MQTTnet æ¯ <code>MqttApplicationMessage.UserProperties</code>ï¼ãç½ç»å±åªæå­èæ¬ï¼å±æ§æ®µå çæ¯ Remaining Length é¢ç®ï¼å å¤äºä¼é¡¶å° Maximum Packet Sizeï¼æ¥ææ»é¿è¶è¿éé MTU æ¶è§¦å IP åçã</li>
+<li>æ¶é´åºåçæ°æ®åæä¸ææé¢åï¼æ¶åºé¢æµåå¼å¸¸æ£æµ(Anomaly Detection)æ¯å¶ä¸­æéè¦ç2ç±»åºæ¯ã</li>
 </ul>
-<h1 id="ä¸27-ä¸ªæ è¯ç¬¦å½å±æ¯ç¡¬çº¦æ">ä¸ã27 ä¸ªæ è¯ç¬¦ï¼å½å±æ¯ç¡¬çº¦æ</h1>
-<p>27 ä¸ªç¼å·æå¼è½éè¡æ ¸å¯¹ï¼ææ¡æ¥æå°åºè½å¸¦åªäºï¼çäº¤åç©éµæ¯ç¿»ææ¡£å¿«ãéè¯¯çæé«çå å¤å½å±åç¬æåºæ¥è¯´ã</p>
-<h2 id="31-å®æ´æ»è¡¨">3.1 å®æ´æ»è¡¨</h2>
-<p>æ OASIS è§è Â§2.2.2.2 ç Table 2-4ï¼å±æ§æ è¯ç¬¦å± <strong>27 ä¸ª</strong>ï¼ç¼å· <code>0x01</code> å° <code>0x2A</code>ï¼ä¸­é´å¤§éç©ºæ´æªå®ä¹ï¼<code>0x04</code><sub>`0x07`ã`0x0A`ã`0x0C`</sub><code>0x10</code>ã<code>0x14</code>ã<code>0x1B</code>ã<code>0x1D</code>~<code>0x1E</code>ã<code>0x20</code>ï¼ããé»è®¤å¼ãåçæ¯è§èè¯­ä¹ï¼Broker å¯è½è¿½å èªå·±ççº¦æï¼è¦ç¨ä½ ççæ¬å®æµãæ¹ååï¼CâS åªç±å®¢æ·ç«¯åï¼SâC åªç±æå¡ç«¯åï¼â ååã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000625699-276131606.png" alt="" loading="lazy"></p>
-<h2 id="32-æ¥æ--å±æ§äº¤åç©éµ">3.2 æ¥æ Ã å±æ§äº¤åç©éµ</h2>
-<p>æ»è¡¨åç­ãè¿ä¸ªå±æ§å½åªãï¼ç©éµåç­ãè¿æ¡æ¥æè½å¸¦åªäºãï¼<code>â</code> è¡¨ç¤ºåè®¸ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000839005-78601918.png" alt="" loading="lazy"></p>
-<p>åªæ User Property é£ä¸è¡æ¯æ»¡çï¼11 ä¸ªæ ¼å­å¨é¨æ  âï¼å¶ä¸­ <code>PUBACK/REC/REL/COMP</code> åå ä¸æ ¼ï¼å±å¼åå± 14 å¤ãPUBLISH åææ¥æ¤ï¼<code>0x01</code>ã<code>0x02</code>ã<code>0x03</code>ã<code>0x08</code>ã<code>0x09</code>ã<code>0x0B</code>ã<code>0x23</code>ã<code>0x26</code> å«ä¸ªãè½åå£°æç±»ï¼<code>0x24</code>ã<code>0x25</code>ã<code>0x28</code>ã<code>0x29</code>ã<code>0x2A</code>ï¼æ¯ CONNACK ä¸å±ï¼å®¢æ·ç«¯ä¸è½å¨ CONNECT éãè¯·æ±ãå®ä»¬ã</p>
-<h2 id="33-äºä¸ªæå®¹æåéçå½å±">3.3 äºä¸ªæå®¹æåéçå½å±</h2>
-<ol>
-<li><strong><code>0x0B Subscription Identifier</code> å±äº SUBSCRIBE ä¸ PUBLISHï¼ä¸å±äº CONNACKã</strong> å®¢æ·ç«¯å¨ SUBSCRIBE éæå®å¼ï¼Broker å¨æéç PUBLISH éåå¸¦ï¼CONNACK éåªæ <code>0x29</code> è¿ä¸ªå¼å³ï¼ä¸ä¸¤å¤æ¹åä¸åï¼å®¢æ·ç«¯ä¸è½èªå·±å¾ PUBLISH éå <code>0x0B</code>ã</li>
-<li><strong><code>0x18 Will Delay Interval</code> åªè½åºç°å¨ Will Properties éã</strong> å®ä¸å±äº CONNECT ä¸»å±æ§æ®µï¼æ´ä¸è½æ¾è¿ PUBLISHï¼åéä½ç½®éå±å»¶æ¶éé»ä¸çæã</li>
-<li><strong><code>0x23 Topic Alias</code> åªè½åºç°å¨ PUBLISHã</strong> ååä¸éçæ¯ <code>0x22 Topic Alias Maximum</code>ï¼æ <code>0x23</code> å¡è¿ CONNACK æ¯æç§ä¹¦çº§ç Malformed Packetã</li>
-<li><strong><code>0x1F Reason String</code> è¦ç 9 ç±»æ¥æ</strong>ï¼CONNACKãPUBACKãPUBRECãPUBRELãPUBCOMPãSUBACKãUNSUBACKãDISCONNECTãAUTHãåå« CONNACKï¼ä¸åå« CONNECTï¼ä¹ä¸åå« SUBSCRIBE / UNSUBSCRIBEã</li>
-<li><strong><code>0x26 User Property</code> å¨è¦ç</strong>ï¼13 ç±»å¸¦å±æ§æ®µçæ¥æå  Will Propertiesï¼CONNECT è½åãCONNACK è½åãPUBACK è½å¸¦ï¼å¨é½åæ³ã</li>
-</ol>
-<h2 id="34-åç»å®¹æäºç¸ææ··çå±æ§">3.4 åç»å®¹æäºç¸ææ··çå±æ§</h2>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000844221-195474979.png" alt="" loading="lazy"></p>
-<h1 id="åå¯ä¸è½èªç±ä½¿ç¨çå±æ§">åãå¯ä¸è½èªç±ä½¿ç¨çå±æ§</h1>
-<p><code>0x26</code> æ¯è§èéå¯ä¸çç»åºç¨èªç±ä½¿ç¨çæ§½ä½ï¼ä¹æ¯è¢«è¯¯ç¨æå¤çä¸å¤ï¼å¾å¤äººæå®å½ä¸å¡å­æ®µç§ç¨è½¦ï¼ç´å°æ¡¥æ¥æå®å¥ææåç°ã</p>
-<h2 id="41-å¯ä¸çèªç±æ§½ä½">4.1 å¯ä¸çèªç±æ§½ä½</h2>
-<p>27 ä¸ªå±æ§éåªæ <code>0x26</code> æ»¡è¶³ä¸ä¸ªãå¯ä¸ãï¼å¯ä¸è½å¨ä¸æ¡æ¥æéåºç°ä»»æå¤æ¬¡ãå¯ä¸è½å¨ 13 ç±»æ¥æä¸ Will Properties éé½åºç°ãå¯ä¸çå¼æ¯é®å¼å¯¹ãå¼ç±»åæ¯ UTF-8 String Pairï¼å Keyï¼2 å­èé¿åº¦ + UTF-8ï¼ï¼å Valueï¼2 å­èé¿åº¦ + UTF-8ï¼ãåè®®ä¸è§£é Key çå«ä¹ï¼å¯ä¸çº¦ææ¯æ´åä¸è¶è¿ Maximum Packet Sizeã<code>WithUserProperty</code> æ¯è°ç¨ä¸æ¬¡è¿½å ä¸å¯¹ï¼è°ç¨é¡ºåºå°±æ¯æ¥æå­èéçé¡ºåºï¼åè®®ä¸è¦æ±é¡ºåºã</p>
-<pre><code class="language-csharp">using MQTTnet;
-using MQTTnet.Protocol;
-
-static class SensorMessageFactory
-{
-    // æä¸å¡åæ°æ®æå°å±æ§æ®µï¼é®åºåå¤§å°åï¼ä¸¤ç«¯å¿é¡»éå­ç¬¦ä¸è´
-    public static MqttApplicationMessage Build()
-    {
-        return new MqttApplicationMessageBuilder()
-            // ä¸»é¢ä¸ payloadï¼ä¸å¡åå®¹ï¼Broker åæ ·è½¬å
-            .WithTopic("factory/line1/sensor/temp")
-            .WithPayload("{\"v\":23.5}")
-            // ç¬¬ä¸å¯¹ï¼TraceID éä¼ ï¼å¼ç¨ 32 ä½åå­è¿å¶ï¼ä¸ W3C traceparent å¼å®¹
-            .WithUserProperty("traceId", "4bf92f3577b34da6a3ce929d0e0e4736")
-            // ç¬¬äºå¯¹ï¼ç§æ·æ è®°ï¼ä¾æ¶è´¹ç«¯åæµï¼Broker ä¸è§£éå¶å«ä¹
-            .WithUserProperty("tenant", "acme-corp")
-            .Build();
-    }
-}
-</code></pre>
-<p>Key åºåå¤§å°åï¼<code>traceId</code> ä¸ <code>TraceID</code> æ¯ä¸¤ä¸ªä¸åçé®ï¼ä¸¤ç«¯å¿é¡»éå­ç¬¦ä¸è´ââå¤æ° Broker ä¸æ ¡éªä¹ä¸åè­¦ï¼åªæ¯å¨æ¶è´¹ç«¯è¯»ä¸å°å¼ãè½å°å®éç¨æ³ä¸ï¼æ éä¸ç±»ï¼åèªé½æå¤±æè¾¹çï¼</p>
+<blockquote>
+<blockquote>
+<p>K-Sigma ç®æ³ä½ä¸ºå¼å¸¸æ£æµåºæ¯çä¸ç§è§£å³æ¹æ³ã</p>
+</blockquote>
+</blockquote>
 <ul>
-<li><strong>TraceID éä¼ </strong>ï¼EMQX ç OpenTelemetry éæå°±æ¯ç¨ User Property æ¿è½½ <code>traceparent</code> / <code>tracestate</code>ï¼è½¬åæ¶åæ ·ä¿çï¼ä¸­é´ä»¶è¿æ»¤ User Property æå¯¹ç«¯æ¯ 3.1.1 æ¶å¤±æã</li>
-<li><strong>å¤ç§æ·æ è®°</strong>ï¼æ¯æ¡ PUBLISH å¸¦ <code>tenant: acme</code>ï¼è§åå¼ææ®æ­¤åæµï¼<strong>CONNECT éå¸¦çé£ä¸ª tenant ä¸ä¼è·çæ¶æ¯èµ°</strong>ï¼è¿éè¸©åçäººæå¤ã</li>
-<li><strong>canary æ è®°</strong>ï¼<code>canary: v2</code> è®©æ¶è´¹ç«¯å³å®èµ°æ°é»è¾è¿æ¯æ§é»è¾ï¼çº¯ä¸å¡çº¦å®ï¼Broker å®å¨ä¸æç¥ï¼ä¹ä¸è½ææå®åä»»ä½è¿æ»¤ã</li>
+<li>
+<p>K-Sigma ç®æ³ / (å¨æçªå£) K-Sigma ç®æ³ï¼ä¹ç§°ä¸º <strong>K åæ åå·®ç®æ³</strong>ï¼æ¯ä¸ç§<strong>å¼å¸¸æ£æµ</strong>æ¹æ³ï¼å¯ä»¥ç¨äºåç°æ°æ®ä¸­çå¼å¸¸ç¹ãè¯¥ç®æ³åºäºåè®¾ï¼å³æ­£å¸¸æ°æ®çå¼éä¸­å¨ä¸ä¸ªåå¼éè¿ï¼å¹¶ä¸å¶æ¹å·®ç¸å¯¹ç¨³å®ãå æ­¤ï¼æä»¬å¯ä»¥èèå¨ä¿æä¸å®ç²¾åº¦çåæ¶ï¼éå¶åå¼åæ åå·®çèå´ï¼ä»¥ä¾¿æ£æµå°å¼å¸¸å¼ã</p>
+</li>
+<li>
+<p>K-Sigma ç®æ³çæ ¸å¿åçï¼åè®¾æ°æ®éçåå¼ä¸º Î¼ï¼æ åå·®ä¸º Ïãéè¿éæ©ä¸ä¸ª k å¼ï¼æä»¬å¯ä»¥å°æ­£å¸¸æ°æ®çèå´å®ä¹ä¸ºåºé´ <code>[Î¼ - kÏï¼Î¼ + kÏ]</code>ã</p>
+</li>
 </ul>
-<h2 id="42-ä¸ä»½å¯éå­èæ ¸å¯¹ç-traceid-æ¥æ">4.2 ä¸ä»½å¯éå­èæ ¸å¯¹ç TraceID æ¥æ</h2>
-<p>ä¸é¢è¿æ¡å¸§æè§èéå­æ®µå±å¼ï¼åè¡é¿åº¦äºç¸æ ¡éªï¼åæ°åºå®ï¼ä¸»é¢ <code>orders/created</code>ãåæ è¯ <code>0x000A</code>ãpayload <code>{"orderId":1001}</code>ï¼ï¼ç¨æ¥å½æåçæ¯å¯¹åºåãå®ä¸æ¯æä¸å°æºå¨çæåè®°å½ï¼ä¹æ²¡æéæªå¾ï¼ä¸åå®¢æ·ç«¯åºåå±æ§çé¡ºåºãåæ è¯åå¼é½ä¼ä¸åï¼å¯¹ç§æ¶æ¯å­æ®µãä¸æ¯æ´ä¸²å­èã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000850471-1275240066.png" alt="" loading="lazy"></p>
-<p>èªæ¥åªéä¸å¤å æ³ï¼å±æ§é¿åº¦ = <code>1</code> + <code>2+7</code> + <code>2+32</code> = 44 = <code>0x2C</code>ï¼å é¿åº¦åç¼å±å  45 å­èï¼å©ä½é¿åº¦ = ä¸»é¢æ®µ 16 + åæ è¯ 2 + åç¼ 1 + å±æ§ 44 + payload 16 = 79 = <code>0x4F</code>ï¼ä¸åºå®æ¥å¤´ç¬¬äºä¸ªå­èä¸è´ï¼payload <code>{"orderId":1001}</code> æ¯ 16 å­èï¼<code>{</code>1 + <code>"</code>1 + <code>orderId</code>7 + <code>"</code>1 + <code>:</code>1 + <code>1001</code>4 + <code>}</code>1ï¼ã</p>
-<p>åå¸ç«¯ååºåï¼Broker è½¬åéå¸¸åæ ·ä¿ç User Propertyï¼è®¢éç«¯æ¶å°ç PUBLISH å±æ§æ®µéå­èç¸åï¼åªæ Packet Identifier è¢«éæ°åéãMessage Expiry æå·²æµéæ¶é´æ¹åãWireshark æ²¿è¿æ¡è·¯å¾è¯»ï¼ä¸¤ç«¯é½å±å¼æï¼</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000853602-738631358.png" alt="" loading="lazy"></p>
-<p>è®¢éç«¯åºç¨å±åºå½æå° <code>UserProperty: traceId = 4bf92f3577b34da6a3ce929d0e0e4736</code>ãä¸å¤è¯»æ³ï¼åè®®å­èãWireshark ç Properties æ ãä»£ç éç <code>p.Name</code> / <code>p.Value</code>ï¼æååä¸æ¡äºå®ï¼èè°æ¶æä¸èæå¨ä¸èµ·å¯¹è´¦ï¼å­èå¯¹ä¸ä¸ï¼é®é¢å¨ç¼ç ï¼Wireshark æãä»£ç æ²¡æï¼é®é¢å¨ SDK æå­æ®µåï¼åå¸ç«¯æãBroker åºç«æ²¡æï¼é®é¢å¨ä¸­é´å±ãæ²¡ææåæ¡ä»¶æ¶ï¼<code>0x2C</code> ä¹åé£ 44 å­èä»å¯é ä¸é¢ä¸å¤å æ³èªè¯ã</p>
-<h2 id="43-å¿é¡»æåæ¥åçè¾¹ç">4.3 å¿é¡»æåæ¥åçè¾¹ç</h2>
-<p>User Property æ¯ãå°½åè½¬åãï¼ä¸æ¯ä¿è¯ï¼æ¡¥æ¥ãè§åå¼æãä¼ä¸ççæ¶æ¯è¿æ»¤é½å¯è½æå®å¥æï¼åè®®ä¹æ²¡æè§å® Broker å¿é¡»ææ¯ä¸å¯¹é½å¸¦å°è®¢éç«¯ãå®éåãæ¼äºä¸å½±åä¸å¡ãæäºè½å éæéãçåæ°æ®ï¼ä¸éåæ¿è½½ä¸è½ä¸¢çä¿¡æ¯ââæå®å½æ¥å¿çå»¶ä¼¸ï¼ä¸è¦å½æ¶æ¯çä¸é¨åã</p>
-<h1 id="äºreason-string-çä¸¤é¢">äºãReason String çä¸¤é¢</h1>
-<p>ç¬¬ä¸æ¬¡æ³¨æå° Reason Stringï¼æ¯å¨ä¸å¼ å®¢æå·¥åæªå¾ä¸ï¼è®¾å¤å¼¹çªæ <code>broker-node-03.internal:1883</code> ååç½ä¸»é¢ä¸èµ·æç»äºç»ç«¯ç¨æ·ãè¿ä¸ªå­æ®µä¸å¤´æ¯æéæ¶æçäºççº¿ç´¢ï¼å¦ä¸å¤´æ¯æå®¹æè¢«å¿½è§çæ³é²é¢ã</p>
-<h2 id="51-å®æåå ç ç¿»è¯æäººè¯">5.1 å®æåå ç ç¿»è¯æäººè¯</h2>
-<p>åå ç åªæä¸ä¸ªå­èï¼<code>0x97</code> éé¢è¶éã<code>0x87</code> æªææã<code>0x95</code> æ¥æè¿å¤§ãå¼ç­æ¶çå°ä¸ä¸²åå­è¿å¶ï¼è¦ä¹ç¿»è¡¨è¦ä¹çãReason String æ¯æå¡ç«¯é¡ºå¸¦éä¸çä¸å¥äººè¯ï¼<code>quota exceeded</code>ã<code>topic filter not authorized</code>ã<code>session has expired</code>ï¼åºç°å¨ 9 ç±»æ¥æéï¼æ¯ç±»æå¤ä¸ä¸ªãä»·å¼æä¸¤å¤ï¼ç¼©ç­å®ä½æ¶é´ï¼æãåè®®å±æç»ãåãä¸å¡å±æç»ãåå¼ââå¾å¤ MQTT æéæåä¸æ¯åè®®é®é¢èæ¯ ACL æéé¢ï¼è¿ä¸¤ç±»æç»å¨åå ç å±é¢æ¨å¾å¾è¿ï¼æå­è¯´æè½ä¸æ­¥åºåã</p>
-<h2 id="52-å®åæ¶ä¹æ¯ä¿¡æ¯æ³é²é¢">5.2 å®åæ¶ä¹æ¯ä¿¡æ¯æ³é²é¢</h2>
-<p>Reason String çåå®¹ç±æå¡ç«¯èªç±å¡«ï¼å®ç°ç³ä¸ç¹å°±ä¼åºç°è¿ç§å¥å­ï¼<code>è¿æ¥è¢«æå¡å¨ broker-node-03.internal:1883 æç»</code>ã<code>topic factory/acme/line3/secret æªææ</code>ã<code>è®¤è¯å¤±è´¥ï¼user=svc_mqtt å¯ç éè¯¯</code>ãä¸å¥è¯éåæ¶æ´é²åç½ä¸»æºåä¸ç«¯å£ãç§æ·åä¸ä¸»é¢ç»æãè´¦å·åï¼èä¸ä¼è½å°è®¾å¤æ¥å¿ãAPP å¼¹çªãåç«¯éè¯¯æç¤ºãå®¢æå·¥åæªå¾éãæ´éº»ç¦çæ¯å®å¸¸è¢«å½æãè°è¯ä¿¡æ¯ãé¿æçå¨çäº§ä»£ç éï¼çç±æ¯ãåæ­£åªæåºéæåãã</p>
-<p>å¤ç½®ä¸å°±ä¸æ¡çº¿ï¼Reason String åªåæä¸¾åç­è¯­ï¼<code>quota exceeded</code>ã<code>not authorized</code>ï¼ï¼ä¸æ¼åéãä¸»æºåãä¸»é¢åãè´¦å·ï¼è®¾å¤ç«¯çäº§éç½®æ <code>0x17</code> æ¾å¼è®¾ä¸º 0ï¼æéç¨çåé¨å®¢æ·ç«¯åç¬å¼ 1ï¼ä»»ä½éè¦ç¨åºåæ¯çé»è¾åªè¯»åå ç ï¼ä¸è¯» Reason Stringââè§èæç¡®å®æ¯ç»äººççè¡¥åä¿¡æ¯ï¼æ ¼å¼ä¸ä¿è¯ç¨³å®ï¼å¯¹ç«¯ä¹å¯ä»¥ä¸åã</p>
-<p>è¿æä¸æ¡å¸¸è¢«æ¼æï¼<strong>å±æ§å¼ä¸è¦ç´æ¥åè¿æ¥å¿</strong>ãUser Property ç Value æ¯åæ³ UTF-8ï¼åè®¸åå«æ¢è¡ï¼<code>UserProperty("note", "ok\r\n2026-12-07 03:00:00 ERROR æ°æ®åºè¿æ¥å¤±è´¥")</code> è¿æ ·ä¸å¯¹å±æ§åè¿ææ¬æ¥å¿ï¼å°±å­ç©ºå¤åºä¸è¡éè¯¯è®°å½ï¼æ¢æ±¡ææ£ç´¢ä¹è½ä¼ªé ç»è®ºãåæ¥å¿åæ <code>\r</code>ã<code>\n</code> è½¬ä¹æå¯è§å­ç¬¦ï¼å¹¶æªæ­å°çº¦å®ä¸éï¼æ¯å¦ 256 å­èï¼ã</p>
-<h2 id="53-request-problem-information-çè±åæ¸å">5.3 Request Problem Information çè±åæ¸å</h2>
-<p><code>0x17</code> æ¯å®¢æ·ç«¯å¨ CONNECT éè¡¨è¾¾çææ¿ï¼é»è®¤ 1ï¼åè®¸æå¡ç«¯å¨æ¥æéå¸¦ Reason String ä¸è¯æ­æ§ User Propertyï¼è®¾ä¸º 0 åï¼æå¡ç«¯<strong>ä¸å¾</strong>å¨ <strong>PUBLISHãCONNACKãDISCONNECT ä¹å¤</strong>çä»»ä½æ¥æéåéè¿ä¸¤ç±»åå®¹ï¼<code>[MQTT-3.1.2-29]</code>ï¼ãè¢«æ¸æçæ¯ç¡®è®¤ç±»æ¥æï¼PUBACKãPUBRECãPUBRELãPUBCOMPãSUBACKãUNSUBACKãAUTHãè <strong>PUBLISH ä¸ç User Property ä¸åå½±å</strong>ï¼å®æ¯åºç¨æ°æ®ï¼ä¸æ¯è¯æ­ä¿¡æ¯ï¼ï¼<strong>CONNACK ä¸ DISCONNECT å¯ä»¥ç§å¸¸å¸¦</strong>ï¼è¿ä¸¤ä¸ªæ¥ææ¬èº«å°±æ¯ç¨æ¥è§£éå¤±è´¥åå çï¼ã</p>
-<p>åºåæ¸æ¥æå®æä»·å¼ï¼çº¿ä¸åºç°ãRPI=0 ä¹åè¿ PUBLISH éç traceId ä¹æ²¡äºãï¼åºæ¬å¯ä»¥æ­å®å®ç°æè§åæ©å¤§æäºãä¸å¾å¥ç¦»ããç¨ RPI=1 å¤æµè½æ¢å¤ï¼å°±åå®æ¯å®ç°çéï¼æ¥ä¸æ¥è¦ä¹æ¢çæ¬ï¼è¦ä¹æ traceId æ¾è¿ payloadã</p>
-<p>å®¢æ·ç«¯ä¸ä¾§è¦ä¿å®ï¼è§èåªå¯¹æå¡ç«¯å®äºãä¸å¾åéãï¼æ²¡è§å®å®¢æ·ç«¯æ¶å°è¶çåå®¹å¿é¡»æ­å¼ãå¯ä»¥æ <code>0x82 Protocol Error</code> å¤çï¼ä¹å¯ä»¥åªè®°ä¸æ¡åè­¦æ¥å¿ââæ­è¿æ´ä¸¥æ ¼ï¼ä½ä¼å ä¸ºå¯¹ç«¯ä¸ä¸ªä¸ä¸¥è°¨çå®ç°å¼ååå¤éè¿ã</p>
-<pre><code class="language-csharp">using MQTTnet;
-
-static class ProductionOptions
-{
-    // çäº§è®¾å¤ï¼å³æè¯æ­ä¿¡æ¯ï¼é¿åæå¡ç«¯æåç½ä¿¡æ¯åè¿ç¡®è®¤ç±»æ¥æ
-    public static MqttClientOptions Build(string clientId)
-    {
-        return new MqttClientOptionsBuilder()
-            .WithTcpServer("127.0.0.1", 1883)
-            .WithClientId(clientId)
-            // 0x17 = 0ï¼ç¡®è®¤ç±»æ¥æä¸åå¸¦è¯æ­ä¿¡æ¯ï¼PUBLISH çä¸å¡å±æ§ä¸åå½±å
-            .WithRequestProblemInformation(false)
-            .Build();
-    }
-}
-</code></pre>
-<h1 id="å­ä¼ äºæ²¡å°æä¹æ¥">å­ããä¼ äºæ²¡å°ãæä¹æ¥</h1>
-<p>ãå±æ§æ¶å¤±ãè¿åä¸ªå­åºä¸åçä¸ç±»ä¸åçåå ï¼è½ç¨³å®å¤ç°çä¹åªæä¸ç±»ãæãéæ³ãåãä¸åå¸¦ãååå¼ï¼åæçæ¬ãå½å±ãå®ç°ãä½ç§¯çé¡ºåºæ¥ï¼ä¸è½®åéå¸¸è½è½å°æ ¹å ã</p>
-<h2 id="61-ååæ¸éæ³åä¸åå¸¦">6.1 ååæ¸ãéæ³ãåãä¸åå¸¦ã</h2>
-<p>è¿ä¸¤ä»¶äºç°è±¡å¾åï¼å¤ç½®å®å¨ç¸åï¼å¿é¡»ååå¼ï¼</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000900360-925658183.png" alt="" loading="lazy"></p>
-<p>åªæç¬¬äºç±»æå«ãéé»ããæææãå±æ§æ¶å¤±ãé½å½å äºãåè®®åè®¸å¿½ç¥æªç¥å±æ§ãï¼ä¼è®©äººå¨éè¯¯çæ¹åä¸æ¥ä¸æ´æââé£ä¸ªæ¹åå¨è§èéæ ¹æ¬ä¸å­å¨ãæä»¥éä¾¿å¡ä¸ä¸ªç³»ç»ä¸è®¤è¯çæ è¯ç¬¦ãç­å®ãæ¥åä½ä¸¢å¼ãï¼å¨ 5.0 éåä¸åºæ¥ï¼ç­æ¥çæ¯ <code>0x81</code> æ­è¿ãçå®çãæ¥åä½ä¸¢å¼ãåªæä¸ç§å½¢æï¼æå¨ CONNECT ä¸çå±æ§ä¸éæ¶æ¯èµ°ãè½åä½å£°æä¸æ¯æçå¯éç¹æ§ä¸åå¸¦ãè¯æ­å±æ§è¢«å¼å³æ¸æã</p>
-<h2 id="62-ä¸ä¸ªå¯å¤ç°çæ¥åä½ä¸¢å¼">6.2 ä¸ä¸ªå¯å¤ç°çãæ¥åä½ä¸¢å¼ã</h2>
-<p><strong>å¤ç°ä¸ï¼CONNECT éç User Property ä¸ä¼è·çæ¶æ¯èµ°ã</strong> å®¢æ·ç«¯ CONNECT æ¶å¸¦ <code>UserProperty("tenant", "acme")</code> å¹¶è®¢é <code>demo/#</code>ï¼åä¸å®¢æ·ç«¯ååä¸æ¡å±æ§çç©ºç PUBLISHãç°è±¡ï¼PUBLISH æ¥æå±æ§é¿åº¦ä¸º <code>0x00</code>ï¼è®¢éç«¯ <code>UserProperties</code> ä¸ºç©ºãè¿æ¯<strong>è§èåè®¸çè¡ä¸º</strong>ï¼ä¸æ¯ Bugï¼è¦éæ¶æ¯éä¼ å°±å¿é¡»å¨æ¯æ¡ PUBLISH ä¸åãæ³ç¡®è®¤ tenant å°è¿ Brokerï¼ç Dashboard 18083 çè¿æ¥è¯¦æï¼åçæ¬å±ç¤ºå­æ®µä¸åï¼æ¯å¦åå« user_properties å¾éªè¯ï¼ï¼æç´æ¥æ CONNECT æ¥æââåèä¸å®è½çå°å±æ§æ®µã</p>
-<p><strong>å¤ç°äºï¼è®¢éæ è¯ç¬¦ä¸åæ¥ã</strong> åææ¯åè¯» CONNACK ç <code>0x29</code>ãEMQX 5.0.26 é»è®¤æ¯æè¿é¡¹ç¹æ§ï¼ç§ä¸é¢æ­¥éª¤èµ°éå¸¸è½çå° <code>0x0B</code> åæ¥ï¼è¦å¤ç°ãä¸åå¸¦ãï¼å¾æå¯¹ç«¯æ¢æä¸æ¯æå®ç Brokerï¼æå¨å¯¹ç«¯éç½®éå³æè¯¥ç¹æ§ãæ­¥éª¤ï¼CONNECT å SUBSCRIBE <code>demo/#</code> å¹¶å¸¦ <code>Subscription Identifier = 7</code>ï¼è¥ <code>0x29</code> ä¸º 0ï¼ä¸å¿åè¯ï¼è¥ <code>0x29</code> ä¸º 1 ä½ PUBLISH éæ²¡æ <code>0x0B</code>ï¼åçæ¯ä¸æ¯åä¸åè°éè®¢éäºå¤ä¸ª filterââå½ä¸­å¤ä¸ªè®¢éæ¶ Broker ä¼å¸¦å¤ä¸ª <code>0x0B</code>ï¼åªè¯»ç¬¬ä¸ä¸ªä¼è¯¯å¤ä¸ºãä¸¢äºãï¼åè¿æ¥ï¼å¯¹ç«¯ä¸æ¯æå´æ¶å° <code>0xA4</code>ï¼æ¯ãåä¹åæ²¡è¯»è½åä½ãçå¸åç»æã</p>
-<pre><code class="language-csharp">using MQTTnet;
-using MQTTnet.Protocol;
-
-static class SubscribeWithId
-{
-    // ä¸ä¸ª filter ä¸ä¸ªæ è¯ç¬¦ï¼å½ä¸­å¤ä¸ª filter æ¶ Broker ä¼åå¸¦å¤ä¸ª 0x0B
-    public static MqttClientSubscribeOptions Build()
-    {
-        return new MqttClientSubscribeOptionsBuilder()
-            .WithTopicFilter(f =&gt; f
-                .WithTopic("demo/#")
-                .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
-                // 0x0Bï¼åå¼å¿é¡» 1~268,435,455
-                .WithSubscriptionIdentifier(7))
-            .Build();
-    }
-}
-</code></pre>
-<p><strong>å¤ç°ä¸ï¼RPI=0 ä¹åç¡®è®¤ç±»æ¥æçè¯æ­ä¿¡æ¯æ¶å¤±ã</strong> è¿æ¡ä¾èµ Broker æ¯å¦ççå¡« Reason Stringï¼å¤æ°å®ç°åªå¯¹é¨ååå ç å¡«ææ¬ãæé ä¸æ¬¡ä¼è¢«æç»ç QoS1 åå¸ï¼æ æéä¸»é¢æè§¦åéé¢ï¼ï¼RPI=1 æ¶ PUBACK å¸¦åå ç ä¸ <code>0x1F</code> ææ¬ï¼RPI=0 æ¶åªå©åå ç ï¼è¯æ­æ§ User Property ä¹æ¶å¤±ãè¥ä¸¤ä¾§é½ä¸å¸¦ææ¬ï¼æ¹ç¨ CONNACK æ DISCONNECT è§å¯ââè¿ä¸¤ä¸ªæ¥æåæ ·åè®¸ <code>0x1F</code>ï¼è¿æ¥ç±»éè¯¯æ´å¸¸å¸¦ææ¬ï¼åå ç æ¬èº«ä»è¶³ä»¥å®ä½ãå³é®å¯¹ç§ï¼åä¸æ¬¡ä¼è¯é PUBLISH ä¸çä¸å¡ User Property <strong>å¿é¡»è¿å¨</strong>ï¼è¥ä¹ä¸å¨å°±æ¯å®ç°è¶çã</p>
-<pre><code class="language-csharp">using MQTTnet;
-
-static class ReproOptions
-{
-    // problemInformation ä¸º false å³ 0x17 = 0ï¼tenant åªåºç°å¨ CONNECT æ¥æé
-    public static MqttClientOptions Build(string clientId, bool problemInformation, string? tenant)
-    {
-        var builder = new MqttClientOptionsBuilder()
-            // æ¯æ¬¡æ¢ ClientIdï¼é¿åå¤ç¨æ§ä¼è¯æ©çå·®å¼
-            .WithTcpServer("127.0.0.1", 1883)
-            .WithClientId(clientId)
-            // 0x17ï¼true â 1 åè®¸è¯æ­ä¿¡æ¯ï¼false â 0 ç¡®è®¤ç±»æ¥æåªçåå ç 
-            .WithRequestProblemInformation(problemInformation);
-
-        if (tenant is not null)
-        {
-            // è¿ä¸å¯¹åªåºç°å¨ CONNECT éï¼ä¸ä¼éä»»ä½ PUBLISH ä¸å
-            builder.WithUserProperty("tenant", tenant);
-        }
-
-        return builder.Build();
-    }
-}
-</code></pre>
-<p>è¿ä¸ä¸ªå¤ç°è¦çäºçº¿ä¸ä¹æçãå±æ§æ¶å¤±ãï¼å©ä¸çä¸ææ¯æ¡¥æ¥å±ä¸çæ¬ééï¼é æååå±å®ä½ã</p>
-<h2 id="63-ææ¥é¡ºåºä¸æååå±">6.3 ææ¥é¡ºåºä¸æååå±</h2>
-<p>æãçæ¬ â å½å± â å®ç° â ä½ç§¯ãè¿ä¸ªé¡ºåºæ¥ï¼å¹³åä¸è½®åè½è½å°æ ¹å ï¼</p>
-<ol>
-<li><strong>çæ¬</strong>ãåå¸ç«¯æ¯å¦ççå¨ 5.0 è¿æ¥ä¸åçï¼MQTTnet 5.x é»è®¤å°±æ¯ 5.0.0ï¼å¯¹æ¥ 3.1.1 æ¶å¿é¡»æ¾å¼å <code>MqttProtocolVersion.V311</code>ï¼ä» 4.x è¿æ¥çä»£ç æ²¿ç¨é»è®¤å¼ï¼å°±æ¯å¨ç¨ 3.1.1 åãå¸¦å±æ§ãçæ¶æ¯ãæåçå±æ§é¿åº¦å­èæ¯å¦å­å¨ã</li>
-<li><strong>å½å±</strong>ãæ¥ 3.2 çç©éµï¼æ³¨æ <code>0x18</code> åªå±äº Willã<code>0x23</code> åªå±äº PUBLISHã<code>0x0B</code> ä¸è½ç±å®¢æ·ç«¯åè¿ PUBLISHã</li>
-<li><strong>å®ç°</strong>ãå¯¹ç§ CONNACK çè½åå£°æä½ï¼<code>0x25</code>ã<code>0x28</code>ã<code>0x29</code>ã<code>0x2A</code>ï¼ï¼è¿æ¯ Broker èªå·±æ¿è®¤çè¾¹çï¼æ¯ææ¡£å¯é ã</li>
-<li><strong>ä½ç§¯</strong>ãæ¯å¦è¶è¿åæ¹ååç Maximum Packet Sizeï¼ååæ¹è¾å°çå¼ï¼è¶äºæ´åä¸¢ï¼<code>0x95</code>ï¼ã</li>
-</ol>
-<p>åªæä¸ç«¯æ°¸è¿åä¸æ¸ãæ²¡ååºå»ãåãååºå»è¢«åäºãï¼æ­£ç¡®åæ³æ¯æä¸¤å¤ï¼åå¸ç«¯åºç«ä¸ Broker åºç«ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000910267-386981747.png" alt="" loading="lazy"></p>
-<p>å±æ§æ¶å¤±çä½ç½®åªæä¸å¤ï¼åå¸ç«¯å° Brokerï¼åéç«¯æ²¡åãéå 3.1.1ãè¶ Maximum Packet Size è¢«æï¼ãBroker åé¨ï¼è§åå¼æåªå payload éç»ãæ¡¥æ¥æªå¼å±æ§éä¼ ï¼ãBroker å°è®¢éç«¯ï¼åºçæ¬ä½ã<code>SubscriptionIdentifiersAvailable</code> ä¸º 0ãä»£ç è¯»éå­æ®µåï¼ãEMQX ç Dashboard 18083 è½çå°æ¶æ¯è¿å¥ä¸æéè¯¦æï¼éå®¢æ·ç«¯ Wireshark å°±è½åé½ä¸¤ç«¯ã</p>
-<h1 id="ä¸ä»å­æ®µç®å°å­èååæä¸ä¸ªè½è·çå®¢æ·ç«¯">ä¸ãä»å­æ®µç®å°å­èï¼ååæä¸ä¸ªè½è·çå®¢æ·ç«¯</h1>
-<h2 id="71-æç®ä¸éä¸¤æ¡å±æ§å¦ä½ç´¯å æä¸ä¸ªé¿åº¦">7.1 æç®ä¸éï¼ä¸¤æ¡å±æ§å¦ä½ç´¯å æä¸ä¸ªé¿åº¦</h2>
-<p>è®¾ä¸æ¡ QoS1 ç PUBLISHï¼ä¸»é¢ <code>a/b</code>ï¼3 å­èï¼ãPacket Identifier <code>0x0001</code>ãpayload <code>{}</code>ï¼2 å­èï¼ï¼å¸¦ä¸¤æ¡å±æ§ââ<code>0x03 Content Type = "application/json"</code>ï¼16 å­ç¬¦ï¼ã<code>0x26 User Property = ("traceId", "9f2c")</code>ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000913584-337076983.png" alt="" loading="lazy"></p>
-<p>å¯¹åºå­èï¼</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000916959-2135282240.png" alt="" loading="lazy"></p>
-<p>ä¸æ¡ç»è®ºå¯ä»¥ç´æ¥æ¿å»æ¥éï¼å±æ§é¡ºåºæ å³ï¼ä½<strong>é¿åº¦å¿é¡»ä¸æ¬¡ç®å</strong>ï¼å°ç®ä¸ä¸ªå­èï¼å¯¹ç«¯åé¢å¨é¨å­æ®µéä½ï¼æ¥éç¹ä¼è½å¨ payload ä¸ï¼å±æ§æ®µéåºç° <code>0x00 0x10</code> è¿ç§ 2 å­èé¿åº¦æ¯å­ç¬¦ä¸²èªå·±çé¿åº¦ï¼ä¸æ¯å±æ§é¿åº¦ï¼å±æ§é¿åº¦åªæä¸ä¸ªï¼å¨æ´æ®µæåé¢çåç¼éï¼payload éä¹æ <code>{}</code> è¿ç±»å­èæ¶é é¿åº¦å­æ®µåºåï¼ä¸è¦é æ«æç¹å¾å­èã</p>
-<h2 id="72-ä¸´çå¼ä¸è¾¹çè¡¨">7.2 ä¸´çå¼ä¸è¾¹çè¡¨</h2>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000920909-747908368.png" alt="" loading="lazy"></p>
-<p>ãå¾éªè¯ãé£ä¸è¡çéªè¯æ¹å¼ï¼æ CONNECT ä¸ DISCONNECT ä¸¤å¸§ï¼è¯»åºåèªç 4 å­è <code>0x11</code>ï¼åå¤æ­å¼éè¿ï¼çä¼è¯å¨å¤ä¹ä¹åè¢«éæ¯ï¼ä»¥å®éå­æ´»æ¶é´åæ¨çæå¼ã</p>
-<h2 id="73-ä¸ä»½è½è·çå®æ´ç¤ºä¾">7.3 ä¸ä»½è½è·çå®æ´ç¤ºä¾</h2>
-<p>æ´ä»½å·¥ç¨åªæä¸¤å¤éç½®å³å®å®è½ä¸è½ç¼è¯ï¼ç®æ æ¡æ¶ <code>net10.0</code>ï¼åå¼ç¨ <code>MQTTnet</code> 5.2.0.1603ã</p>
-<p>ä»ç©ºç®å½å°å¯è¿è¡ï¼åæ¡å½ä»¤å°±å¤ï¼</p>
-<pre><code class="language-powershell"># æ°å»ºæ§å¶å°å·¥ç¨ï¼æ¡æ¶ä¸ä¸é¢ csproj ä¸è´
-dotnet new console -n PropsDemo -f net10.0
-# è¿å¥å·¥ç¨ç®å½
-Set-Location .\PropsDemo
-# å å¥å®¢æ·ç«¯åºï¼çæ¬å¿é¡»è½å¨ 5.xï¼å¦åæ²¡æ MqttClientFactory
-dotnet add package MQTTnet --version 5.2.0.1603
-# ç¡®è®¤ Broker å¨çå¬ï¼TcpTestSucceeded ä¸º True æç»§ç»­
-Test-NetConnection -ComputerName 127.0.0.1 -Port 1883
-# åå¥½ Program.cs åè¿è¡
-dotnet run
-</code></pre>
-<p>ä¸é¢æ¯å®æ´ç <code>Program.cs</code>ï¼å¤å¶å³å¯ç¼è¯ï¼</p>
-<pre><code class="language-csharp">using System;
-using System.Threading;
-using System.Threading.Tasks;
-using MQTTnet;
-using MQTTnet.Exceptions;
-using MQTTnet.Formatter;
-using MQTTnet.Protocol;
-
-var factory = new MqttClientFactory();
-// using ä¿è¯ä½ç¨åç»ææ¶ Disposeï¼finally åªè´è´£ä¼éæ­å¼ï¼ä¸¤ä»¶äºé½è¦å
-using var client = factory.CreateMqttClient();
-
-client.ApplicationMessageReceivedAsync += e =&gt;
-{
-    // UserProperties ä¸è½åå®éç©º
-    if (e.ApplicationMessage.UserProperties is not null)
-    {
-        // MqttUserProperty çå±æ§åæ¯ Nameï¼ä¸æ¯ Key
-        foreach (var p in e.ApplicationMessage.UserProperties)
-        {
-            Console.WriteLine($"UserProperty: {p.Name} = {p.Value}");
-        }
-    }
-
-    // 0x03 Content Typeï¼æªè®¾ç½®æ¶ä¸º null
-    Console.WriteLine($"ContentType = {e.ApplicationMessage.ContentType}");
-    return Task.CompletedTask;
-};
-
-var options = new MqttClientOptionsBuilder()
-    .WithTcpServer("127.0.0.1", 1883)
-    // 5.x é»è®¤å°±æ¯ 5.0.0ï¼æ¾å¼ååºä¾¿äºä¸ 3.1.1 å¯¹ç§
-    .WithProtocolVersion(MqttProtocolVersion.V500)
-    .WithClientId("props-demo")
-    // 0x11ï¼ä¼è¯ä¿ç 300 ç§ï¼æ­çº¿ 5 åéåéè¿å¯ç»­ä¸
-    .WithSessionExpiryInterval(300)
-    // 0x21ï¼å¨éæªç¡®è®¤çªå£ 20
-    .WithReceiveMaximum(20)
-    // è¿æ¥ãåå¸ãè®¢éç»ä¸è¶æ¶ï¼é¿åç½ç»åæ­»æ¶æ éç­å¾
-    .WithTimeout(TimeSpan.FromSeconds(10))
-    .Build();
-
-try
-{
-    var connack = await client.ConnectAsync(options);
-
-    // ä¼è¯æ¯å¦å¤ç¨ãACL æ¯å¦æ¾è¡ï¼ä¸ç¼å¯è§
-    Console.WriteLine($"CONNACK = {connack.ResultCode}, IsSessionPresent = {connack.IsSessionPresent}");
-
-    var subResult = await client.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
-        .WithTopicFilter(f =&gt; f
-            .WithTopic("orders/#")
-            .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
-        .Build());
-
-    // è®¢éç»æé¡¹çå±æ§æ¯ ResultCodeï¼ä¸æ¯ ReasonCode
-    foreach (var item in subResult.Items)
-    {
-        Console.WriteLine($"ææç»æ = {item.ResultCode}");
-    }
-
-    var pubResult = await client.PublishAsync(new MqttApplicationMessageBuilder()
-        .WithTopic("orders/created")
-        .WithPayload("{\"orderId\":1001}")
-        .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
-        // 0x01ï¼å£°æ payload æ¯ UTF-8 ææ¬
-        .WithPayloadFormatIndicator(MqttPayloadFormatIndicator.CharacterData)
-        // 0x03ï¼åå®¹ç±»å
-        .WithContentType("application/json")
-        // 0x26ï¼ä¸å¡åæ°æ®ï¼é®åºåå¤§å°å
-        .WithUserProperty("traceId", "4bf92f3577b34da6a3ce929d0e0e4736")
-        .Build());
-
-    // PUBACK åå ç ï¼0x00 æåï¼0x87 æªææï¼0x97 éé¢è¶é
-    Console.WriteLine($"PUBACK ReasonCode = {pubResult.ReasonCode}");
-}
-catch (MqttConnectingFailedException ex)
-{
-    // é´æå¤±è´¥ãåè®®çæ¬ä¸è¢«æ¥åãClientId å²çªé½èµ°è¿éï¼å«åªæ Message
-    Console.WriteLine($"è¿æ¥å¤±è´¥ï¼{ex.Result?.ResultCode}");
-}
-catch (MqttCommunicationException ex)
-{
-    // è¶æ¶ãè¿æ¥è¢«å³é­ãéæ³æ¥æå¯¼è´çæ­è¿é½ä¼åæè¿ä¸ç±»
-    Console.WriteLine($"éä¿¡å¤±è´¥ï¼{ex.Message}");
-}
-finally
-{
-    if (client.IsConnected)
-    {
-        // æ­å¼ä¹è¦æè¶æ¶ï¼ç½ç»åæ­»æ¶ä¸è³äºå¡æ­»å¨ finally é
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-        await client.DisconnectAsync(new MqttClientDisconnectOptionsBuilder().Build(), cts.Token);
-    }
-}
-</code></pre>
-<p>é¢æè¾åºï¼åä¸è¡é¡ºåºä¸åºå®ï¼ï¼</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000930176-1895733323.png" alt="" loading="lazy"></p>
-<p>æéåè°ä¸ PUBACK æ¯ä¸¤æ¡ç¬ç«è·¯å¾ï¼QoS1 ä¸æ¶æ¯å¯è½åå°è®¢éç«¯ãåå PUBACKï¼è¡åå®¹ä¸è´å³å¯ã<code>IsSessionPresent</code> ç¬¬ä¸æ¬¡è¿è¡æ¯ <code>False</code>ï¼300 ç§åç¬¬äºæ¬¡è¿è¡ä¼æ¯ <code>True</code>ã</p>
-<p>ç»æä¸ç¬¦æ¶æé¡ºåºå¤è¯»ï¼PUBACK æ¯ <code>Success</code> ä½ä¸è¡ UserProperty é½æ²¡æå°ï¼åç¡®è®¤è¿æ¥æ¯ <code>V500</code>ï¼åç¡®è®¤è®¢éç«¯åºçæ¬ï¼æåæ Broker åºç«ï¼æå°æ¡æ°å°äºååºæ¡æ°ï¼è¯´æä¸­é´æå±æªæ­äºï¼Wireshark éæ ¹æ¬æ²¡æå±æ§æ®µï¼è¯´æ <code>WithUserProperty</code> æ²¡æ§è¡æè¿æ¥éå 3.1.1ï¼è®¢éç»ææ¯ <code>GrantedQoS0</code> èé <code>GrantedQoS1</code>ï¼è¯´æ Broker ç Maximum QoS æ ACL éå¶äºææ QoSï¼è¦è¯» <code>0x24</code>ã</p>
-<p>æè®¢éç«¯æ¢æä¸é¢çç±»ï¼åä¸ä¸»é¢ååä¸æ¬¡ï¼<code>UserProperty</code> ä¸è¡é½ä¸ä¼æå°ââè¿å°±æ¯ãçæ¬çº§æ¶å¤±ãï¼</p>
-<pre><code class="language-csharp">using System;
-using System.Threading.Tasks;
-using MQTTnet;
-using MQTTnet.Formatter;
-
-static class V311Receiver
-{
-    // 3.1.1 çè®¢éç«¯ï¼åè®®åè¯­éæ²¡æå±æ§æ®µï¼è¯»ä¸å°ä»»ä½å±æ§
-    public static async Task RunAsync()
-    {
-        using var client = new MqttClientFactory().CreateMqttClient();
-
-        client.ApplicationMessageReceivedAsync += e =&gt;
-        {
-            // 3.1.1 æ¥ææ²¡æå±æ§æ®µï¼UserProperties æ°¸è¿æ¯ç©ºéå
-            var count = e.ApplicationMessage.UserProperties?.Count ?? 0;
-            Console.WriteLine($"3.1.1 æ¶å°æ¶æ¯ï¼å±æ§æ¡æ° = {count}");
-            return Task.CompletedTask;
-        };
-
-        var options = new MqttClientOptionsBuilder()
-            .WithTcpServer("127.0.0.1", 1883)
-            // è¿ 3.1.1 å¿é¡»æ¾å¼æå®ï¼5.x çé»è®¤å¼æ¯ 5.0.0
-            .WithProtocolVersion(MqttProtocolVersion.V311)
-            .WithClientId("props-demo-311")
-            .WithTimeout(TimeSpan.FromSeconds(10))
-            .Build();
-
-        await client.ConnectAsync(options);
-
-        // 3.1.1 çè®¢éè¿åé¡¹æ²¡æåå ç ï¼åªå¤æ­æ¯å¦æåææ
-        var subResult = await client.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
-            .WithTopicFilter(f =&gt; f
-                .WithTopic("orders/#")
-                .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
-            .Build());
-
-        foreach (var item in subResult.Items)
-        {
-            Console.WriteLine($"3.1.1 ææç»æ = {item.ResultCode}");
-        }
-    }
-}
-</code></pre>
-<p>åå ä¸æ¯ãå±æ§è¢«ä¸¢äºãï¼èæ¯ 3.1.1 çè§£æå¨éæ²¡æå±æ§æ®µè¿ä¸ªæ¦å¿µï¼é£ 44 ä¸ªå­èå¯¹å®æ¥è¯´ä¸å­å¨ï¼å®æèªå·±çå­æ®µè¾¹çè¯» payloadï¼è¯»å°çåå®¹å¯è½è¿å¯¹ï¼ä¹å¯è½å·²ç»éä½ãWireshark åæ¶æè¿ä¸æ¡ï¼dissector åå° 3.1.1 å°±çä¸å° <code>User Property</code>ï¼åå 5.0 å®ååºç°ââè¿æ¯çæ¬å·®å¼æç´è§çå½¢æã</p>
-<h2 id="74-5x-æ²¡æ-managedclientéè¿å¾èªå·±å">7.4 5.x æ²¡æ ManagedClientï¼éè¿å¾èªå·±å</h2>
-<p>ä¸é¢çä¾å­åªè¦çãè¿ä¸æ¬¡ãåä¸æ¡ãæ­ä¸æ¬¡ããMQTTnet 5.x å·²ç§»é¤ <code>MQTTnet.Extensions.ManagedClient</code>ï¼æ«ç 4.3.7.1207ï¼ï¼æ­çº¿éè¿ãåå°å¾ªç¯ãéè¿åè®¢éæ¢å¤å¨é¨è¦èªå·±åï¼å¦åç¤ºä¾è¿äºçäº§ä¼å¨ç¬¬ä¸æ¬¡ç½ç»æå¨ååä¹ä¸ä¸çº¿ã</p>
-<pre><code class="language-csharp">using System;
-using System.Threading;
-using System.Threading.Tasks;
-using MQTTnet;
-using MQTTnet.Protocol;
-
-static class ConnectionLoop
-{
-    // å®¢æ·ç«¯ä¸éé¡¹ç±è°ç¨æ¹åå»ºï¼ä¾¿äºå¤ç¨åä¸å®ä¾ä¸åä¸ä»½éç½®
-    public static async Task RunAsync(IMqttClient client, MqttClientOptions options, CancellationToken ct)
-    {
-        // é¦æ¬¡ç­ 1 ç§ï¼ä¹åæ¯æ¬¡ç¿»åï¼å°é¡¶ 30 ç§
-        var delay = TimeSpan.FromSeconds(1);
-
-        while (!ct.IsCancellationRequested)
-        {
-            // æ¯æ¬¡å¾ªç¯æ°å»ºä¿¡å·ï¼è¿æ¥æé´é å®æãæ­çº¿ãéç¥å°ä¸»å¾ªç¯
-            var disconnected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-            // æ­çº¿åè°åªåä¸ä»¶äºï¼ç½®ä½ä¿¡å·
-            Task OnDisconnected(MqttClientDisconnectedEventArgs e)
-            {
-                disconnected.TrySetResult();
-                return Task.CompletedTask;
-            }
-
-            client.DisconnectedAsync += OnDisconnected;
-
-            try
-            {
-                var connack = await client.ConnectAsync(options, ct);
-
-                // è¿ä¸å°±å¤ä½éé¿ï¼ä¸ä¸æ¬¡æå¨éæ°ä» 1 ç§å¼å§
-                delay = TimeSpan.FromSeconds(1);
-                Console.WriteLine($"å·²è¿æ¥ï¼IsSessionPresent = {connack.IsSessionPresent}");
-
-                // ä¼è¯ä¸å­å¨æéè®¢ï¼ä¼è¯å¨æ¶ Broker å·²ä¿çè®¢éï¼éè®¢ä¼å å æé
-                if (!connack.IsSessionPresent)
-                {
-                    await client.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
-                        .WithTopicFilter(f =&gt; f
-                            .WithTopic("orders/#")
-                            .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
-                        .Build(), ct);
-                }
-
-                // è¿æ¥æé´åå¨è¿éç­æ­çº¿æåæ¶ï¼ä¸è¦å¨è¿éåéè¿é»è¾
-                await disconnected.Task.WaitAsync(ct);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                // ä¸»å¨éåºï¼ä¸æ¯æé
-                break;
-            }
-            catch (Exception ex)
-            {
-                // è¿æ¥å¤±è´¥ãç½ç»ä¸­æ­é½è½å¨è¿éï¼éè¿ä¸éè¦åºååå 
-                Console.WriteLine($"è¿æ¥ä¸­æ­ï¼{ex.Message}");
-            }
-            finally
-            {
-                // æ è®ºæè´¥é½ææåè°ï¼å¦åä¸ä¸è½®ä¼éå¤æè½½
-                client.DisconnectedAsync -= OnDisconnected;
-            }
-
-            try
-            {
-                // éé¿ç­å¾ï¼æé´æ¶å°åæ¶è¦è½ç«å³éåº
-                await Task.Delay(delay, ct);
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-
-            // ææ°éé¿ï¼1ã2ã4ã8ã16ã30ã30â¦â¦
-            delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, 30));
-        }
-
-        if (client.IsConnected)
-        {
-            // æ¶å°¾ä»è¦æè¶æ¶ï¼é¿ååæ­»è¿æ¥å¡ä½è¿ç¨éåº
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-            await client.DisconnectAsync(new MqttClientDisconnectOptionsBuilder().Build(), cts.Token);
-        }
-    }
-}
-</code></pre>
-<p>è¿éª¨æ¶éæå®¹ææ¼çæ¯éé¿å¤ä½ï¼ä¸å¤ä½ï¼ç¬¬äºæ¬¡æ­çº¿è¦ç­ 30 ç§ï¼æéæ¢å¤è¢«èªå·±çéé¿æé¿ãå¦ä¸ä¸ªåæ´éè½ââè¿æ¥æååæ²¡åå¨ <code>disconnected.Task.WaitAsync(ct)</code> ä¸ç­æ­çº¿ï¼ç¬¬äºåä¼å¨ãå·²è¿æ¥ãç¶æä¸åæ¬¡ <code>ConnectAsync</code>ï¼æ¿å°ãå·²ç»è¿æ¥ãçå¼å¸¸ï¼éé¿æ¶é´ç½ç½ç¿»åãå©ä¸ä¸¤æ¡æ <code>IsSessionPresent</code> å³å®æ¯å¦éè®¢ãå«åæåæ¶ï¼æ³¨ééåçï¼ä½é½æ¯ä¸çº¿åæç¥éç¼çï¼ä¼è¯å¨æ¶ Broker å·²ä¿çè®¢éï¼æ­¤æ¶éè®¢ä¼å å æéï¼çäº§ä»£ç ä¸ä¼  <code>CancellationToken</code>ï¼è¿ç¨åä¸ä¸æ¥ã</p>
-<h1 id="å«è½å°å³ç­">å«ãè½å°å³ç­</h1>
-<p>åä¸ªé®é¢ï¼TraceID å¼ä¸å¼å¾èµ°å±æ§ãä¼è¯ä¸éå±æä¹éãCONNACK çè½åä½æä¹ç¨ãä»ä¹æåµä¸å¹²èå«èµ°å±æ§ã</p>
-<h2 id="81-traceid-éä¼ å¼ä¸å¼å¾ç¨å±æ§">8.1 TraceID éä¼ ï¼å¼ä¸å¼å¾ç¨å±æ§</h2>
-<p><strong>éç¨</strong>ï¼æ¶æ¯è¦ç»è¿å¤ä¸ªæ¶è´¹èãæ¥å¿åæ£ï¼éè¦å¨ä¸è§£æ payload çåæä¸æä¸æ¡é¾ä¸²èµ·æ¥ï¼ä¸ Broker æ¯æ User Property è½¬åï¼EMQX æç¡®æ¯æ <code>traceparent</code>/<code>tracestate</code>ï¼ã<strong>ä¸éç¨</strong>ï¼ééä¸æ 3.1.1 è®¾å¤æææ¡¥æ¥ãéè¦åæ°æ® 100% ä¸ä¸¢ãåæ¡æ¶æ¯ä½ç§¯å·²ç»å¾ç´§ã</p>
-<p>å®ç°è¦ç¹ï¼traceparent ç¨ W3C æ ¼å¼ï¼<code>çæ¬-traceId-spanId-æ å¿</code>ï¼ï¼ä¸è¦èªé æ ¼å¼ï¼æ¶è´¹ç«¯åä¸å°æ¶éçº§ä» payload è¯»ï¼ä¸¤æ¡è·¯é½ççï¼æä¸ä¼å ä¸ºä¸ä¸ªå±æ§ä¸¢å¤±å°±æ­é¾ã</p>
-<pre><code class="language-csharp">using System;
-using System.Diagnostics;
-using MQTTnet;
-using MQTTnet.Protocol;
-
-static class TraceMessages
-{
-    // ç»ä¸æ¡å¸¦ traceparent ç PUBLISHï¼payload å·²æ¯ JSON ææ¬ï¼ä¸åäºæ¬¡åºåå
-    public static MqttApplicationMessage Build(string topic, string json)
-    {
-        // æ æ´»å¨ééæ¶èªè¡çæï¼ä¿è¯åä¸ªå­æ®µé½å¤ï¼TraceId ç ToString() å°±æ¯ 32 ä½å°ååå­è¿å¶
-        var traceId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
-
-        // SpanId å 16 ä½ï¼Activity ç»çå°±æ¯ 16 ä½ï¼éçº§æ¶ä» Guid éæªå 16 ä¸ªå­ç¬¦
-        var spanId = Activity.Current?.SpanId.ToString() ?? Guid.NewGuid().ToString("N")[..16];
-
-        return new MqttApplicationMessageBuilder()
-            .WithTopic(topic)
-            .WithPayload(json)
-            // QoS1 ä¸éåæ¶å±æ§æ®µéæ¥æä¸èµ·éåï¼å¼å¿é¡»ç¨³å®
-            .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
-            // 0x26ï¼çæ¬-è¿½è¸ª ID-è·¨åº¦ ID-æ å¿ï¼åä¸ªå­æ®µç¨è¿å­ç¬¦åé
-            .WithUserProperty("traceparent", $"00-{traceId}-{spanId}-01")
-            // ç¬¬äºå¯¹ï¼ç§æ·ï¼ä¾ä¸æ¸¸åæµ
-            .WithUserProperty("tenant", "tenant-0042")
-            .Build();
-    }
-}
-</code></pre>
-<p>åä¸ªå­æ®µï¼<code>00</code> æ¯çæ¬ï¼<code>traceId</code> 32 ä½åå­è¿å¶ï¼<code>spanId</code> 16 ä½åå­è¿å¶ï¼æ«ä½ <code>01</code> è¡¨ç¤ºéæ ·ãå¤æ®åªæä¸æ¡ï¼éæ ·å³å®æå¨ä¸æ¸¸å°±ä¼  <code>00</code>ï¼å¨æ¬è¿ç¨å°±ææ¬å°éæ ·çç®æ <code>00</code> æ <code>01</code>ââéçº§çææ¶åºå®æ <code>01</code>ï¼ä¼å¨æ²¡ææ´»å¨ééæ¶å­ç©ºäº§çä¸æ¹ãå·²éæ ·ãçå­¤å¿ééã</p>
-<p>ä»£ä»·æ¯æ¯æ¡å¤ 44 å­èï¼ä¸å¯¹å¸¦ 32 ä½ traceId çé®å¼ï¼ãæç¾ä¸æ¡/å¤©ç®ï¼ä¸å¤©å¤ 44 MB ä¸è¡å­èï¼å¯¹æçº¿æ Wi-Fi è®¾å¤ä¸ç®äºï¼èµ° NB-IoT ææµéè®¡è´¹çæºå¨ï¼è¿ç¬è´¦è¦åç¬ç®ä¸éåå³å®è¦ä¸è¦å¸¦ã</p>
-<h2 id="82-ä¼è¯ä¸éå±ä¸¤ä¸ªæ­å¼åçæ¶é´çº¿">8.2 ä¼è¯ä¸éå±ï¼ä¸¤ä¸ªãæ­å¼åãçæ¶é´çº¿</h2>
-<p><code>0x11</code> ä¸ <code>0x18</code> å¸¸è¢«åæãä¼è¯è¿ææ¶é´ãåãéå±å»¶è¿ãï¼ä½çæ­£å³å®è¡ä¸ºçæ¯ä¸¤èçååãè®¾ä¼è¯è¿æ 60 ç§ãéå±å»¶è¿ 30 ç§ï¼å®¢æ·ç«¯å¼å¸¸æ­å¼åï¼0~30 ç§åéè¿ï¼ä¸åéå±ï¼ä¼è¯è¿å¨ï¼ç¦»çº¿ç QoS1 æ¶æ¯è¡¥æï¼30 ç§æ¶ä»æªéè¿ï¼åéå±æ¶æ¯ï¼éå±èªå·±ç <code>0x02</code> ä»è¿ä¸å»å¼å§ç®ï¼ï¼60 ç§æ¶ä»æªéè¿ï¼ä¼è¯éæ¯ï¼è®¢éå³ç³»ä¸ç¦»çº¿éåä¸å¹¶æ¸æã</p>
-<p><strong>éå±å¨ãå»¶è¿å°æãåãä¼è¯ç»æãä¸¤èä¸­åå°èè§¦å</strong>ï¼è¿æ¡å³å®ä¸¤ä¸ªåæ°æä¹éï¼éå±å»¶è¿å°äºä¼è¯è¿æï¼éå±å¨å»¶è¿å°ææ¶å®éååºï¼ä¼è¯ä»å¨ï¼è¿æ¯å¸¸è§ç¨æ³ï¼éå±å»¶è¿å¤§äºä¼è¯è¿æï¼å»¶è¿åæ°å¤±æï¼éå±å¨ä¼è¯ç»æçç¬é´ååºï¼æ³ãæä¸ç¹åæ¥ç¦»çº¿ãå¿é¡»åæ¶æä¼è¯è¿æè®¾å¾æ´é¿ï¼ä¼è¯è¿æè®¾ 0ï¼è¿æ¥ä¸æ­ä¼è¯å°±ç»æï¼éå±ç«å»ååºï¼å»¶è¿åæ ·è¢«ææ­ã</p>
-<p>æä»¥ãæéå±å»¶è¿è®¾å¾å¾å¤§ï¼å°±è½è®©ç¦»çº¿åè­¦æ°¸è¿ä¸åãä¸æç«ï¼éå±ä¸å®ä¼åï¼åªæ¯è§¦åç¹ä»ãå»¶è¿å°æãæªå°äºãä¼è¯ç»æããçæ­£ä¸æ³æ¶å°éå±åªæä¸¤æ¡è·¯ââè®©è®¾å¤å¨ä¼è¯ç»æåéè¿ï¼æå¨ä¸å¡ä¸æ¹ç¨å¿è·³è¶æ¶å¤æ­ç¦»çº¿ãåè¿æ¥çåä¹å¸¸è§ï¼éå±å»¶è¿è®¾ 0ï¼æå¨ä¸æ¬¡å°±åä¸æ¡ãè®¾å¤ç¦»çº¿ããè¿ä¸¤ä¸ªå¼çéæ¯æ¯ä¸å¡å³ç­ï¼ä¸æ¯åè®®å³ç­ã</p>
-<p><strong>éç½®ä¸çå</strong>ï¼<code>0x18</code> å¿é¡»åå¨ Will Properties éï¼å¤æ° SDK æä¸é¨ç Will æå»ºå¨ï¼åéä½ç½®ä¸ä¼æ¥éï¼åªä¼éé»ä¸çæãéªè¯æ¹å¼åªæä¸ä¸ªï¼ççæ­ä¸æ¬¡çº¿ï¼æéå± PUBLISHã</p>
-<pre><code class="language-csharp">using MQTTnet;
-using MQTTnet.Formatter;
-using MQTTnet.Protocol;
-
-static class WillOptions
-{
-    // ä¼è¯ 60 ç§ãéå±å»¶è¿ 30 ç§ï¼å»¶è¿å°äºä¼è¯ï¼éå±å¨ 30 ç§æ¶å®éååº
-    public static MqttClientOptions Build()
-    {
-        return new MqttClientOptionsBuilder()
-            .WithTcpServer("127.0.0.1", 1883)
-            .WithClientId("will-demo")
-            .WithProtocolVersion(MqttProtocolVersion.V500)
-            // 0x11ï¼ä¼è¯ä¿ç 60 ç§
-            .WithSessionExpiryInterval(60)
-            .WithWillTopic("device/offline")
-            .WithWillPayload("will-demo")
-            .WithWillQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
-            .WithWillRetain(true)
-            // 0x18ï¼å¿é¡»åå¨è¿éï¼åè¿ CONNECT ä¸»å±æ§æ®µæ æ
-            .WithWillDelayInterval(30)
-            .Build();
-    }
-}
-</code></pre>
-<h2 id="83-connack-è½åå£°æåè¯»åå">8.3 CONNACK è½åå£°æï¼åè¯»åå</h2>
-<p><code>0x24</code>ã<code>0x25</code>ã<code>0x28</code>ã<code>0x29</code>ã<code>0x2A</code> æ¯æå¡ç«¯åæ¹é¢ä¸åçè¾¹çï¼å®¢æ·ç«¯å¿é¡»å¨åè®¢éãåä¿çæ¶æ¯ä¹åè¯»æå¹¶éçº§ï¼å¦åçç¶ä¼ä¼ªè£æãæä¸ª Broker ä¸æ»æ¯å¤±è´¥ããå¯¹åºçæç»ç ï¼<code>0x9B QoS not supported</code>ã<code>0x9A Retain not supported</code>ã<code>0xA2 Wildcard subscriptions not supported</code>ã<code>0xA4 Subscription identifiers not supported</code>ã<code>0x9E Shared subscriptions not supported</code>ãå¤æ­å¿é¡»åçå¨ååä¹åï¼ç­æ¶å°æç»ç åå¤çï¼ä»£ä»·æ¯æ¯æ¡æ¶æ¯é½å¤±è´¥ä¸æ¬¡ã</p>
-<pre><code class="language-csharp">using System;
-using MQTTnet.Protocol;
-
-// äºä¸ªè½åä½çå®¹å¨ï¼æé æ¶ä» CONNACK ç»æéåï¼åä¸å°çä½æè§èé»è®¤å¼å¡«
-readonly record struct BrokerCapabilities(
-    // 0x24 Maximum QoSï¼ä¸åºç°æ¶æ QoS2 å¤ç
-    MqttQualityOfServiceLevel MaxQos,
-    // 0x25 Retain Available
-    bool RetainAvailable,
-    // 0x28 Wildcard Subscription Available
-    bool WildcardAvailable,
-    // 0x29 Subscription Identifier Available
-    bool SubscriptionIdAvailable,
-    // 0x2A Shared Subscription Available
-    bool SharedAvailable);
-
-static class CapabilityGuard
-{
-    // åå¸åè°ç¨ï¼QoS è¶é 0x9Bï¼RETAIN ä¸åæ¯æ 0x9A
-    public static void BeforePublish(BrokerCapabilities caps, MqttQualityOfServiceLevel qos, bool retain)
-    {
-        if (qos &gt; caps.MaxQos)
-        {
-            throw new InvalidOperationException($"0x24 å£°æçä¸éæ¯ {caps.MaxQos}ï¼æ¬æ¬¡è¯·æ± {qos}ï¼å¯¹ç«¯ä¼å 0x9B");
-        }
-
-        if (retain &amp;&amp; !caps.RetainAvailable)
-        {
-            throw new InvalidOperationException("0x25 ä¸º 0ï¼å¯¹ç«¯ä¸æ¥å RETAIN=1 çåå¸ï¼ä¼å 0x9A");
-        }
-    }
-
-    // è®¢éåè°ç¨ï¼ééç¬¦ 0xA2ãè®¢éæ è¯ç¬¦ 0xA4ãå±äº«è®¢é 0x9E
-    public static void BeforeSubscribe(
-        BrokerCapabilities caps,
-        string topicFilter,
-        bool withSubscriptionId,
-        bool shared)
-    {
-        // åªæ + ä¸ # å±äºééç¬¦
-        if (!caps.WildcardAvailable &amp;&amp; (topicFilter.Contains('+') || topicFilter.Contains('#')))
-        {
-            throw new InvalidOperationException("0x28 ä¸º 0ï¼å« + æ # çè¿æ»¤å¨ä¼è¢« 0xA2 æç»");
-        }
-
-        if (withSubscriptionId &amp;&amp; !caps.SubscriptionIdAvailable)
-        {
-            throw new InvalidOperationException("0x29 ä¸º 0ï¼å¸¦ 0x0B çè®¢éä¼è¢« 0xA4 æç»");
-        }
-
-        if (shared &amp;&amp; !caps.SharedAvailable)
-        {
-            throw new InvalidOperationException("0x2A ä¸º 0ï¼å±äº«è®¢éä¼è¢« 0x9E æç»");
-        }
-    }
-}
-</code></pre>
-<p>äºä¸ªå¼é½æ¥èª CONNACK éå¯¹åºçæ è¯ç¬¦ãMQTTnet æå®ä»¬æå¨ <code>MqttClientConnectResult</code> çååå±æ§ä¸ï¼<code>MaximumQoS</code>ã<code>RetainAvailable</code>ã<code>WildcardSubscriptionAvailable</code>ã<code>SubscriptionIdentifiersAvailable</code>ã<code>SharedSubscriptionAvailable</code>ï¼ï¼èµå¼æ¶æä½ æç¨çæ¬çç­¾åè¡¥ä¸æ¬¡ç±»åè½¬æ¢ãè¿å ä¸ªå±æ§çå¯ç©ºæ§ä¸é»è®¤å¼å¨ 5.x åå°çæ¬ä¸å¯è½ä¸åï¼ç¬¬ä¸æ¬¡æ¥å¥åæå°ä¸è¡ç¡®è®¤ï¼æ¯ç¿»ææ¡£å¿«ã</p>
-<h2 id="84-ä»ä¹æ¶åä¸èµ°å±æ§è¿æ¡è·¯">8.4 ä»ä¹æ¶åä¸èµ°å±æ§è¿æ¡è·¯</h2>
-<p>ä¸é¢äºç§æåµï¼å±æ§é½ä¸æ¯åéçè½½ä½ï¼</p>
+<blockquote>
+<blockquote>
+<p>å¦ææä¸ªæ°æ®ç¹è¶åºäºè¯¥åºé´ï¼æä»¬å°±å¯ä»¥è®¤ä¸ºå®æ¯ãå¼å¸¸å¼ãã</p>
+</blockquote>
+</blockquote>
 <ul>
-<li><strong>å¯¹ç«¯ä¸æ¯ 5.0</strong>ï¼å±æ§æ®µä¸å­å¨ï¼åªè½åéå° payload èªå®ä¹å¤´ã</li>
-<li><strong>åæ°æ®ä¸è½ä¸¢</strong>ï¼User Property æ¯å°½åè½¬åï¼æ¡¥æ¥ä¸è·³å°±å¯è½æ²¡äºï¼éè¦ä¿¡æ¯è¿ payload å¹¶ååºç¨å±æ ¡éªã</li>
-<li><strong>æ³ä¼  KB çº§æ°æ®æééæå­èè®¡è´¹</strong>ï¼æ¯å¯¹è³å° 5 å­èï¼å±æ§æ®µæ¯æ¥æå¤´é¨æ©å±ï¼å¡å¤§æ°æ®åªä¼æ¢æ¥åçåéä¼ ï¼éå¤§æ¶åç®æ»è´¦ã</li>
-<li><strong>æ³æ Reason String å½ä¸å¡ç ç¨</strong>ï¼å®æ¯ç»äººççææ¬ï¼æ ¼å¼ä¸ä¿è¯ï¼å¯¹ç«¯å¯ä»¥ä¸åã</li>
-<li><strong>æ³è®©å±æ§æ¿æä¿å¯æå®¡æ¥</strong>ï¼ææä¼ è¾ï¼æåå³å¾ï¼å±æ§å¼ä¸è¢«ç½å³æ£æ¥ï¼å¯ä½ç»è¿è¿æ»¤çå¤¹å¸¦ééï¼åæ¶ä¹ä¼åæ ·è¿å¥æ¥å¿ï¼è½¬ä¹ä¸æªæ­å¿é¡»å¨åå¥ååã</li>
+<li>å¨å®éåºç¨è¿ç¨ä¸­ï¼æä»¬éå¸¸éæ© <code>k</code> ä¸º 2 æ 3ï¼å ä¸ºè¿äºå¼å¯ä½¿å¾çº¦ 95% æ 99% çæ°æ®å±äºãæ­£å¸¸æ°æ®èå´åãã</li>
 </ul>
-<h1 id="ä¹å¼éç®æ¸åéä¸ç§æ¾åæ°æ®çæ¹å¼">ä¹ãå¼éç®æ¸ï¼åéä¸ç§æ¾åæ°æ®çæ¹å¼</h1>
-<p>å±æ§çå¼éè½ç®å°å­èï¼ç®æ¸ä¹åæè°å¼ä¸å¼ï¼ä¸ç§è½»éåæ°æ®æ¾åªéï¼æåè½å¨ä¸å¼ è¡¨ä¸ã</p>
-<h2 id="91-ç»ååºæ¯çå­èè´¦">9.1 ç»ååºæ¯çå­èè´¦</h2>
-<p>åä¸ªå±æ§çåºå®å¼éè§ 2.2 çè¡¨ï¼<code>0x01</code> 2 å­èã<code>0x02</code> 5 å­èãä¸å¯¹ User Property 5 å­è + é®é¿ + å¼é¿ï¼ï¼é£æ¯åæ¡ãä¸å«åç¼ï¼æ´æ®µè¿è¦åå  1~4 å­èé¿åº¦åç¼ãç»åä¹åçæ»éæåä¸å¥å¬å¼éªç®ï¼å±æ§é¿åº¦ = Î£ åå±æ§ååï¼å±æ§æ®µ = é¿åº¦åç¼ + å±æ§é¿åº¦ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000951555-862544602.png" alt="" loading="lazy"></p>
-<p>ä¸¤å¤å¼å¾æ³¨æï¼æ¯å¯¹ç­å±æ§ 21 å­èï¼<code>1 + 10 + 10</code>ï¼ï¼10 å¯¹åå®¹ 210 å­èãåç¼ä» 1 æ¶¨å° 2 å­èï¼æ´æ®µå± 212ï¼æã10 Ã 20ãä¼°ç®ä¼å°ç® 12 å­èï¼100 å¯¹ç 2,100 å­èå·²è¶è¿ä»¥å¤ªç½çº¦ 1,460 å­èçååä½éï¼å¿ç¶åçï¼ä¸¢ä¸çå°±æ´åéä¼ ï¼å±æ§å å°åå­èçº§æ¶å°¾å»¶è¿çæ¶åè¿å¤§äºå­èæ°æ¬èº«çå¢é¿ã</p>
-<h2 id="92-å¤æ­æç¹ç¨æ¯ä¾ä¸ç¨ç»å¯¹å­è">9.2 å¤æ­æç¹ç¨æ¯ä¾ï¼ä¸ç¨ç»å¯¹å­è</h2>
-<p>100 å­èçå±æ§æå¨ä¸æ¡ 20 KB çæ¥æä¸æ²¡äººææè§ï¼æå¨ä¸æ¡ 200 å­èçæ¥æä¸å°±æ¯ç¾é¾ââæä»¥å¤æ®åªè½æ¯æ¯å¼ï¼ç¨ç»å¯¹å¼è¯´ä¸æ¸ã<strong>å±æ§æ®µ Ã· æ¥ææ»å­è &gt; 50%</strong>ï¼è¯´æå±æ§å·²å¼å§ä¸»å¯¼æ¥æä½ç§¯ï¼æ­¤æ¶è¦ä¹åå¹¶é®å¼ãè¦ä¹æåæ°æ®æªè¿ payloadãè¦ä¹ç æéå¿è¦æ è®°ã</p>
-<p>ç»å¯¹å­èåªå¨ä¸¤å¤è¿æåèä»·å¼ï¼100 å­èå¨ NB-IoTã2G è¿ç±»ä½å¸¦å®½ééä¸å¼å§å½±ååæ¡ä¼ è¾æ¶é´ï¼åçé£é©è¦ç<strong>æ´æ¡æ¥æ</strong>æ¯å¦è¶è¿ééå¯ç¨è½½è·ï¼ä»¥å¤ªç½çº¦ 1,460 å­èï¼ï¼ä¸å±æ§æ®µèªèº«å¤å¤§æ²¡æç´æ¥å³ç³»ââ200 å­èçå±æ§æ®µæ¾å¨ä¸æ¡ 1,300 å­èçæ¥æéä¼ææ¥ææ¨è¿çº¿ï¼æ¾å¨ä¸æ¡ 300 å­èçæ¥æéç¦»åçè¿è¿ã</p>
-<p>è§æµé¡¹ä¹æè¿ä¸ªæè·¯å®ï¼Broker ä¾§çæ¶æ¯å¤§å°åå¸ç P99ï¼P99 æ ç¼æ æä¸å°é¶ï¼ç¬¬ä¸å«çå°±æ¯æäººå¾ PUBLISH éå äº User Propertyï¼ãå¥ç«è§£æå¤±è´¥è®¡æ°ï¼æåéå¤æ è¯ç¬¦ãé¿åº¦è¶çï¼ãæ¥æä¸¢å¼è®¡æ°ï¼å¯¹åº Maximum Packet Size è¶éï¼ï¼å®¢æ·ç«¯ä¾§ç <code>UserProperties</code> çæ¡æ°åå¸ä¸ãå±æ§æ®µ Ã· æ¥ææ»å­èãçæ¯å¼ãåè­¦éå¼ä¸¤ä¸ªå°±å¤ï¼æ¯å¼ &gt; 50%ï¼åæ¥æå±æ§å¯¹æ°éè¶è¿çº¦å®ä¸éã</p>
-<h2 id="93-ä¸ç§è½»éåæ°æ®æä¹é">9.3 ä¸ç§è½»éåæ°æ®æä¹é</h2>
-<p>åæ°æ®æ¾åªéæ¯ä¸éä¸éä¸çé¢ï¼æ¾ Topicãæ¾ Payloadãæ¾å±æ§ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000955028-20389335.png" alt="" loading="lazy"></p>
-<p>åå·¥å¶å®å°±ä¸å¥ï¼æ³è®©ä¸­é´ä»¶çè§çæ¾ User Propertyï¼æ³è®©äººçè§éè¯¯åå çæ¾ Reason Stringï¼æ³ä¸¤ä¸ªçæ¬é½ç¨³çåªè½å¡å payloadãTopic éä¸è¦å¡åæ°æ®ââå®æ¯è·¯ç±é®ï¼åè¿å»çæ¯ä¸ªå­èé½è¦åä¸å¹éãè¢«ææè®¢éèæ¿åï¼ä¸æ¹è¿å¾å¨ææè®¾å¤çåºä»¶ã</p>
-<h1 id="åä¸¤çæ··è·æ¶éå¨åªé">åãä¸¤çæ··è·æ¶éå¨åªé</h1>
-<p>ä¸¤ççå·®å«å ä¹å¨é¨éä¸­å¨å±æ§è¿ä¸å¤ï¼3.1.1 æ ¹æ¬æ²¡æè¿ä¸ªç»æãæ··è·æ¶çå­èéä½ãåçº§è¦å¨çäºå¤ï¼é½ä»è¿éå±å¼ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208000958233-750629682.png" alt="" loading="lazy"></p>
-<p>æ··è·æ¶æä¸å¤ä¼å¬äººã3.1.1 å®¢æ·ç«¯ä¸»å¨è¿ 5.0 Broker æ¯å®å¨çï¼å®ç¨çº§å« 4 æ¡æï¼å±æ§æ®µèªç¶ä¸ä¼åºç°ï¼Broker æåè®®çº§å«åæµå¤çãå±é©çæ¯åååæ··è·ï¼5.0 å®¢æ·ç«¯è¿åªæ¯æ 3.1.1 ç Broker åªè½éçº§æ¡æï¼è 3.1.1 å®¢æ·ç«¯è¢«åäºå¸¦å±æ§æ®µçæ¥æï¼ä¼å å­æ®µè¾¹çéä½ç´æ¥æ­å¼ï¼æ­å¾æ¯«æ çº¿ç´¢ãå¦å¤ï¼PINGREQ / PINGRESP æ²¡æå±æ§æ®µï¼è¿å±æ§é¿åº¦å­èé½æ²¡æã</p>
-<h2 id="101-éä½æ¯è¿æ ·åçç">10.1 éä½æ¯è¿æ ·åçç</h2>
-<p>è¿æ¯åé¢é£æ¡ <code>orders/created</code> å¸§ââåä¸ä¸²å­èï¼ä¸¤ä¸ªè§£æå¨è¯»åºä¸¤æ ·ä¸è¥¿ï¼</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208001001810-7275404.png" alt="" loading="lazy"></p>
-<p>61 = 1 + 44 + 16ï¼å±æ§é¿åº¦åç¼ãå±æ§æ®µãpayload å¨é¨è¢«å½ææ¶æ¯ä½ãä¸å±æ JSON è§£æï¼æ¥çæ¯ãpayload æ ¼å¼éè¯¯ãï¼çèµ·æ¥ååå¸ç«¯åéåå®¹ï¼å®éæ¯åè®®çæ¬å¯¹ä¸ä¸ï¼å¦æ payload æ¯äºè¿å¶åè®®ï¼åä¼éé»è§£æåºåå¾å­æ®µï¼éå¾æ´éè½ãè¿å°±æ¯ãæ­å¾æ¯«æ çº¿ç´¢ãçå·ä½å½¢æï¼æ¥éç¹æ°¸è¿è½å¨ payload ä¸ï¼é®é¢å´å¨æ¡æé¶æ®µã</p>
-<h2 id="102-ä»-311-åå°-50-è¦å¨çäºå¤">10.2 ä» 3.1.1 åå° 5.0 è¦å¨çäºå¤</h2>
-<ol>
-<li><strong>SDK æ¢çå¹¶æ¾å¼æå®åè®®çæ¬</strong>ãMQTTnet 4.x é»è®¤ 3.1.1ï¼5.x é»è®¤ 5.0.0ï¼åçº§åè¡ä¸ºéé»æ¹åï¼<code>WithProtocolVersion</code> å¿é¡»åæ­»ã</li>
-<li><strong>ä¼è¯è¯­ä¹æ¢äºåæ³</strong>ãClean Session ææ Clean Start + <code>0x11</code>ï¼æ³ä¿çç¦»çº¿æ¶æ¯ï¼<code>0x11</code> å¿é¡»å¤§äº 0ã</li>
-<li><strong>éè¯¯å¤çæ¹è¯»åå ç </strong>ã1 å­èè¿åç åæåå ç æä¸¾ï¼<code>0x80</code> ä»¥ä¸ææ¯å¤±è´¥ã</li>
-<li><strong>éå±æ¹åä½ç½®</strong>ãéå±å±æ§ï¼<code>0x18</code>ã<code>0x02</code>ã<code>0x26</code>ï¼åªè½è¿ Will Propertiesã</li>
-<li><strong>éè¿èªå·±å®ç°</strong>ãManagedClient å¨ 5.x å·²ç§»é¤ï¼éé¿ä¸è®¢éæ¢å¤æ 7.4 çéª¨æ¶è¡¥ä¸ã</li>
-</ol>
-<p>ç¬¬ 3 æ¡æå®¹æåéï¼æ­£ç¡®å½¢ææ¯è¿æ ·ï¼<code>0x80</code> ä»¥ä¸å¨é¨æ¯æåç ï¼åæ¬ <code>0x00 Success</code>ã<code>0x10 No matching subscribers</code>ï¼ï¼</p>
-<pre><code class="language-csharp">using MQTTnet.Protocol;
-
-static class ReasonCodeCheck
-{
-    // å¤±è´¥å¤å®åªçæé«ä½ï¼0x80 åä»¥ä¸ææ¯éè¯¯
-    public static bool IsFailure(MqttClientPublishReasonCode code)
-    {
-        return (byte)code &gt;= 0x80;
-    }
-}
-</code></pre>
-<h2 id="103-emqx-5026-ä¸å¯ä»¥èªå·±éªè¯çåé¡¹">10.3 EMQX 5.0.26 ä¸å¯ä»¥èªå·±éªè¯çåé¡¹</h2>
-<p>åæ Broker è·èµ·æ¥ï¼åè°éªè¯ãå½ä»¤ææ¬æºè§£åç®å½åï¼é¢æç»æç´æ¥å¯¹ç§æ³¨éï¼</p>
-<pre><code class="language-powershell"># è¿å¥ EMQX å®è£ç®å½ï¼è·¯å¾æä½ æ¬æºå®éè§£åä½ç½®æ¿æ¢
-Set-Location "C:\Users\hugo\Desktop\Publish\emqx-5.0.26-windows-amd64"
-
-# è¯»çæ¬æä»¶ï¼ç¬¬ä¸åæ¯ Erlang/OTP çæ¬ï¼ç¬¬äºåæ¯ EMQX çæ¬ï¼é¢æå½¢å¦ 12.3.2.11 5.0.26
-Get-Content -LiteralPath ".\releases\start_erl.data"
-
-# åå°å¯å¨ Brokerï¼MQTT çå¬ 1883ï¼Dashboard çå¬ 18083
-.\bin\emqx.cmd start
-
-# ç¡®è®¤èç¹å·²å¯å¨ï¼é¢æè¾åºéåºç° is started
-.\bin\emqx.cmd ctl status
-
-# ç¡®è®¤ 1883 å¯è¾¾ï¼TcpTestSucceeded ä¸º True æè½ç»§ç»­
-Test-NetConnection -ComputerName 127.0.0.1 -Port 1883
-
-# éªè¯å®åæ¶å³ï¼é¿åå ç«¯å£
-.\bin\emqx.cmd stop
-</code></pre>
-<p><code>emqx.cmd</code> çåå­å½ä»¤å¯ç¨ <code>.\bin\emqx.cmd help</code> èªæ¥ï¼æ¢çæ¬åå­å½ä»¤å¯è½å¢å ï¼å«ç§æèçæ¬æåãä¸é¢åé¡¹åç»ä¸æ¡å¯æ§è¡å¨ä½ï¼è·ä¸éæ¯è¯»ææ¡£å¯é ï¼æ¬æºæªéé¡¹æªå¾æ ¸å¯¹ï¼æ ãå¾éªè¯ãçä»¥ä½ çå®æµä¸ºåï¼ï¼</p>
+<blockquote>
+<blockquote>
+<p>å¦ææä»¬éè¦æ´é«çç²¾åº¦ï¼å¯ä»¥éæ©æ´å°ç k å¼ï¼ä½è¿ä¼å¢å ãè¯¯æ¥çãã</p>
+</blockquote>
+</blockquote>
 <ul>
-<li><strong>User Property åæ ·è½¬å</strong>ï¼æ 7.3 åä¸æ¡å¸¦ <code>traceId</code> çæ¶æ¯ï¼è®¢éç«¯æå° <code>UserProperties</code>ï¼è½è¯»å°åä¸å¯¹é®å¼å³æç«ã</li>
-<li><strong>Reason String å RPI çº¦æ</strong>ï¼åä¸åºæ¯ä¸ RPI=1 ä¸ RPI=0 ååä¸æ¬¡ï¼å¯¹æ¯ PUBACK æ¯å¦è¿å¸¦ <code>0x1F</code>ï¼è¥ä¸¤ä¾§é½ä¸å¸¦ææ¬ï¼æ¢ CONNACK è§å¯ï¼å¾éªè¯ï¼åå³äºè¯¥çæ¬å¯¹å·ä½åå ç æ¯å¦å¡«ææ¬ï¼ã</li>
-<li><strong>Session Expiry å¨ CONNACK åæ¾</strong>ï¼CONNECT å¸¦ <code>0x11 = 300</code>ï¼æ CONNACK æ¯å¦åå¸¦ <code>0x11</code>ï¼å¾éªè¯ï¼ææ¬æºçæ¬å®æµï¼ã</li>
-<li><strong>è½åå£°ææéç½®ä¸å</strong>ï¼æ <code>0x25</code>ã<code>0x28</code>ã<code>0x29</code>ã<code>0x2A</code> å¯¹åºçæå¡ç«¯å¼å³åå³ä¸æ¬¡ï¼æ CONNACK çè¯¥ä½æ¯å¦å 0ï¼å¾éªè¯ï¼å¼å³åä»¥æ¬æº <code>etc/emqx.conf</code> ä¸ºåï¼ã</li>
+<li>ååºäºæºå¨å­¦ä¹  æ æ¶åºå¤§æ¨¡åï¼timer-xl / chronos-2ï¼ç­å¼å¸¸æ£æµæ¹æ³çä¸åä¹å¤ââ k-sigma æ¯<strong>çº¯ç»è®¡å­¦æ¹æ³</strong>ã</li>
 </ul>
-<p>ææ¡£åãæ¯æãåå®éãå®æ´åå¸¦ãæ¯ä¸¤ä»¶äºï¼è¿åé¡¹å°±æ¯ç¨æ¥åºåå®ä»¬çã</p>
-<h1 id="åä¸å¤æ®ä¸éªæ¶">åä¸ãå¤æ®ä¸éªæ¶</h1>
-<p>åçç°è±¡å¯¹æ ¹å ï¼åæç¬¬äºå¼ è¡¨è·ä¸éä¸çº¿åçç»åã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208001217690-862354286.png" alt="" loading="lazy"></p>
-<p>ä¸¤å¤å¤æ®éè¦èªå·±ç®ä¸éï¼<strong>#7</strong> ç¨ 2.3 çä¸¤æ­¥èªæ¥ï¼ç®åºæé¿åº¦ãçé¿åº¦å­èæ¯å¦ç¸ç­ï¼ï¼<strong>#9</strong> è¦åæ¸ä¸¤ä¸ª <code>0x27</code>ââCONNECT éçæ¯ä½ èªæ¥çãæè½æ¶å¤å¤§ãï¼CONNACK éçæ¯ Broker çãæè½æ¶å¤å¤§ãï¼æ­è¿è¦æ¿èªå·±ååºçæå¤§æ¥æé¿åº¦å»æ¯ CONNACK çé£ä¸ªå¼ã</p>
-<p>çº¯ç¼ç ç±»çç¨ä¾å¯ä»¥å¨ååæµè¯å±è·ï¼ä¸èµ· Brokerï¼æ¶åéæ³æ¥æçå¿é¡»èªç ææ¡©å·¥å·æ³¨å¥ï¼ä¸è¦å¨çäº§ Broker ä¸è¯ã</p>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208001220866-1159215070.png" alt="" loading="lazy"></p>
-<h1 id="åäºç»è®º">åäºãç»è®º</h1>
-<p>å±æ§æ®µæ¯å¯è§£æçå­èç»æï¼ä¸æ¯ SDK é­æ³ãå½¢ç¶åªæ <code>é¿åº¦ï¼åé¿æ´æ°ï¼â æ è¯ç¬¦ â å¼</code> ä¸å±ï¼é¿åº¦ä¸ç®èªèº«ï¼ä¸º 0 ä¹è¦åï¼UTF-8 å­ç¬¦ä¸²å¦å¸¦ 2 å­èå®é¿åç¼ï¼ä¸¤å¥é¿åº¦ç¼ç ä¸è½æ··ã</p>
-<p>27 ä¸ªæ è¯ç¬¦çå½å±æ¯ç¡¬çº¦æãè·¨æ¥æä¹±æ¾æ¯ Malformed Packetï¼<code>0x81</code>ï¼ï¼ä½çº¿ä¸æ´å¸¸è§çæ¯ãä½ç½®åæ³ãå¯¹æ¹ä¸åå¸¦ãï¼æä»¥æ²¡æ¥éä¸ç­äºåæåã</p>
-<p>è¦æ¾åæ°æ®ï¼åªæ User Property æ¯åè®®ç»çæ§½ä½ï¼å¯éå¤ãè¦ç 13 ç±»æ¥æå  Willã5 å­èèµ·æ­¥ãå®éåãæ¼äºä¸å½±åä¸å¡ãæäºè½å éæéãçä¿¡æ¯ï¼ä¸éåæ¿è½½ä¸è½ä¸¢çåå®¹ã</p>
-<p>Reason String ä¸ RPI æ¯ä¸å¯¹ï¼åèæ¯æå¡ç«¯ç»çåå®¹ï¼åèæ¯å®¢æ·ç«¯è¡¨è¾¾çææ¿ãPUBLISHãCONNACKãDISCONNECT ä¸å RPI çº¦æãReason String åªè¿æ¥å¿ï¼ä¸è¿å¤æ­åæ¯ï¼æ´ä¸å¡«ææä¿¡æ¯ã</p>
-<p>è½åå£°æä¸ä¼è¯åæ°é½å¾å¨åååè¯»å®ãäºä¸ªè½åä½ä¸è¯»ï¼æéä¼ä¼ªè£æãæä¸ª Broker ä¸æ»æ¯å¤±è´¥ãï¼éå±å¨ãå»¶è¿å°æãä¸ãä¼è¯ç»æãä¸¤èä¸­åå°èè§¦åï¼è°å¤§éå±å»¶è¿ä¸ä¼è®©å®ä¸åï¼åªæ¯æåå°ä¼è¯ç»æé£ä¸å»ã</p>
-<h1 id="åä¸ä¸ä¸ç¯ä¸¤çå¨åä¸æ ¹ç½çº¿ä¸çå­èéä½">åä¸ãä¸ä¸ç¯ï¼ä¸¤çå¨åä¸æ ¹ç½çº¿ä¸çå­èéä½</h1>
-<p>å±æ§è¿ä¸å¤åªè®²äº 5.0 åé¨çè§åãçæ­£è®©å­éè®¾å¤ææ¹æçº¿çï¼æ¯ä¸¤ç§åè®®çº§å«å¨åä¸æ ¹ç½çº¿ä¸çå­æ®µéä½ï¼CONNECT åè®®çº§å«å­èè¢«ææ¶çååºå½¢æã1 å­èè¿åç æ©æåå ç åçæ å°é·é±ãClean Session ä¸ Clean Start + Session Expiry çè¯­ä¹éä½ï¼ä»¥åç¼ºå°å±æ§æ®µé æçè§£æåç§»å¨ payload æ¯äºè¿å¶åè®®æ¶çéé»éè§£ãè¿äºæ¾å¨æ¬ç³»åçä¸ä¸ç¯ééå¸§å¯¹ç§ã</p>
-<h1 id="éå½ä¸é¡µéæ¥">éå½ï¼ä¸é¡µéæ¥</h1>
-<p><img src="https://img2024.cnblogs.com/blog/386841/202612/386841-20261208001224087-2088044588.png" alt="" loading="lazy"></p>
-<p>æåè½åè®° 27 ä¸ªæ è¯ç¬¦ï¼è¿æ¥ä¸ä¼è¯ <code>0x11 0x12 0x13 0x17 0x21 0x27</code>ï¼æ¶æ¯åå®¹ <code>0x01 0x02 0x03 0x23</code>ï¼PUBLISH / Willï¼ï¼è®¢é <code>0x0B</code>ï¼SUBSCRIBE + PUBLISHï¼ï¼éå± <code>0x18</code>ï¼è¯æ­ <code>0x1F</code>ï¼9 ç±»ï¼ã<code>0x1C</code>ï¼è½åå£°æ <code>0x24 0x25 0x28 0x29 0x2A</code>ï¼è¯·æ±-ååº <code>0x08 0x09 0x19 0x1A</code>ï¼å¢å¼ºè®¤è¯ <code>0x15 0x16</code>ï¼èªç±æ©å± <code>0x26</code>ã</p>
+<h1 id="1-æ¦è¿°">1 æ¦è¿°</h1>
+<h2 id="0-ç®æ³å®ä¹">0. ç®æ³å®ä¹</h2>
+<ul>
+<li><code>K-Sigma</code> ç®æ³ï¼ä¹åä½ <code>K-Sigma</code> æ³ã<code>k-sigma</code> ååï¼æ¯<strong>ç¨ç»è®¡å­¦çâå°ºå­âæ¾åºãå¼å¸¸æ°æ®ç¹ã</strong>çæ¹æ³ã</li>
+</ul>
+<blockquote>
+<blockquote>
+<ul>
+<li>åå­éç Sigma æå¸èå­æ¯ <code>Ï</code>ï¼ãç»è®¡å­¦ãä¸­ç¨å®è¡¨ç¤º<strong>æ åå·®</strong>ï¼å³ï¼ãæ°æ®æ³¢å¨å¤§å°ãçè¡¡éï¼</li>
+</ul>
+<blockquote>
+<p>å¶ä¸­ï¼<code>K</code> æ¯ãå¯è°åæ°ãï¼éå¸¸å 2 æ 3</p>
+</blockquote>
+</blockquote>
+</blockquote>
+<ul>
+<li>å®å¨ãæ¶åºæ°æ®åºãï¼å¦ TDengine / Apache IotDBç­ï¼ãä¼ æå¨çæ§ãæå¡å¨è¿ç»´ãéèé£æ§ç­é¢åå¾å¸¸è§ï¼ä¹æ¯å¾å¤ãå¼å¸¸æ£æµç³»ç»ãçãé»è®¤åºçº¿ç®æ³ãã</li>
+</ul>
+<blockquote>
+<blockquote>
+<p>ä¸é¢ä»åä¸­æ°å­¦çæ°´å¹³åºåï¼åæ­¥è¯´æã</p>
+</blockquote>
+</blockquote>
+<hr>
+<h2 id="1-åæåºå¹³åæ°-å-æ åå·®">1. åæåºï¼å¹³åæ° å æ åå·®</h2>
+<ul>
+<li>è®¾æ n ä¸ªæ° xâ, xâ, â¦, xâã</li>
+</ul>
+<blockquote>
+<blockquote>
+<ul>
+<li><strong>å¹³åæ° Î¼</strong> å°±æ¯æ»åé¤ä»¥ä¸ªæ°ï¼</li>
+</ul>
+</blockquote>
+</blockquote>
+<pre><code>Î¼ = (xâ + xâ + â¦ + xâ) / n
+</code></pre>
+<p>å¹³åæ°åç­âãæ°æ®çä¸­å¿ç¹ãå¨åªéâï¼ä½ä¸¤ä¸ªå¹³åå¼ç¸åçç­çº§ï¼å­¦çæç»©å¯è½å·®å¾å¾è¿ã</p>
+<blockquote>
+<blockquote>
+<p>ä¾å¦ä¸¤ç»æ° <code>98, 100, 102</code> å <code>80, 100, 120</code>ï¼å¹³åæ°é½æ¯ 100ï¼åèå´æ´âæ£âã</p>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<ul>
+<li><strong>æ åå·® Ï</strong> è¡¡éæ°æ®æ£å¼çç¨åº¦ï¼</li>
+</ul>
+</blockquote>
+</blockquote>
+<pre><code>Ï = â[ ( (xââÎ¼)Â² + (xââÎ¼)Â² + â¦ + (xââÎ¼)Â² ) / n ]
+</code></pre>
+<p>è¿ä¸ªè®¡ç®ååæ­¥ï¼é½æ¯åä¸­è¿ç®ï¼</p>
+<ol>
+<li>æ¯ä¸ªæ°åå»ãå¹³åæ°ãï¼å¾å°ãåå·®ãï¼ææ­£æè´ï¼ï¼</li>
+<li>æ¯ä¸ªãåå·®ãåå¹³æ¹åç¸å ï¼ãå¹³æ¹ãæ¯ä¸ºäºæè´å·åææ­£å·ï¼é¿åãæ­£è´åå·®ãç¸å ãæµæ¶ãï¼</li>
+<li>é¤ä»¥ä¸ªæ°ï¼åå¹³åï¼å¾å°<strong>æ¹å·®</strong>ï¼</li>
+<li>åå¼å¹³æ¹ï¼å°±å¾å°<strong>æ åå·® Ï</strong>ã</li>
+</ol>
+<p>å¯¹äºä¸é¢ä¸¤ç»æ°ï¼</p>
+<ul>
+<li><code>98, 100, 102</code>ï¼åå·® â2ã0ã2ï¼å¹³æ¹å 8ï¼æ¹å·® 8/3 â 2.67ï¼Ï â 1.63</li>
+<li><code>80, 100, 120</code>ï¼åå·® â20ã0ã20ï¼å¹³æ¹å 800ï¼æ¹å·® 266.7ï¼Ï â 16.3</li>
+</ul>
+<p><strong>å¹³åæ°</strong>é½æ¯ 100ï¼<strong>æ åå·®</strong>ç¸å·® 10 åã</p>
+<ul>
+<li><span style="color: rgba(255, 0, 0, 1)"><strong>K-Sigma ç®æ³çæ ¸å¿</strong>å°±æ¯ä»¥ åå¼ <code>Î¼</code> ä¸ºä¸­å¿ãä»¥æ åå·® Ï ä¸ºåä½é¿åº¦ï¼å¾å°å¤æ­æ°æ®æ¯å¦âæ­£å¸¸âçåºåèå´ã</span></li>
+</ul>
+<hr>
+<h2 id="2-ä¸ºä»ä¹ä¹-Ïæ­£æåå¸ä¸-6895997-æ³å">2. ä¸ºä»ä¹ä¹ Ïï¼ãæ­£æåå¸ãä¸ 68â95â99.7 æ³å</h2>
+<ul>
+<li>
+<p>å¦æä¸ä»¶äºçæµéå¼åªåå¤§éå¾®å°ãéæºçè¯¯å·®å½±åï¼ä¾å¦ä¸æ¹é¶ä»¶çé¿åº¦ãä¸ä¸ªç­çèº«é«ãä¸å°æå¡å¨å¨å¹³ç¨³æ¶æ®µçååºæ¶é´ï¼é£ä¹ææ°æ®ç»æ<strong>ç´æ¹å¾</strong>ï¼å½¢ç¶ä¼åä¸å£éï¼ä¸¤å¤´ä½ãä¸­é´é«ä¸å·¦å³å¯¹ç§°ï¼è¿å«<strong>ãæ­£æåå¸ã</strong>ã</p>
+</li>
+<li>
+<p>ãæ­£æåå¸ãæä¸ä¸ªè§å¾ï¼å«<strong>ç»éªæ³å</strong>ï¼68â95â99.7 æ³åï¼ï¼</p>
+</li>
+</ul>
+<blockquote>
+<blockquote>
+<ul>
+<li>çº¦ 68.3% çæ°æ®è½å¨ Î¼ Â± 1Ï ä¹é´</li>
+<li>çº¦ 95.4% è½å¨ Î¼ Â± 2Ï ä¹é´</li>
+<li>çº¦ 99.7% è½å¨ Î¼ Â± 3Ï ä¹é´</li>
+</ul>
+</blockquote>
+</blockquote>
+<p><img src="https://img2024.cnblogs.com/blog/3622693/202612/3622693-20261216225823858-537520348.png" alt="image" loading="lazy"></p>
+<ul>
+<li>åè¿æ¥è¯´ï¼å¦ææ°æ®ççæ¥èª<strong>å¹³ç¨³è¿ç¨</strong>ï¼é£ä¹è¶åº Î¼ Â± 3Ï çç¹å¤§çº¦åªå  0.27%ï¼1000 ä¸ªç¹éä¸å° 3 ä¸ªãè¿ä¹â<strong>ç½è§</strong>âçäºä¸æ¦åçï¼å°±æçç±æçå®<strong>ä¸æ¯éæºæ³¢å¨</strong>ï¼èæ¯<strong>çåºäºå¼å¸¸</strong>ã</li>
+</ul>
+<blockquote>
+<blockquote>
+<p>è¿å°±æ¯ <code>3Ï</code> ååï¼ä¹å«<strong>æä¾è¾¾åå</strong>ï¼ãæåºå®ç <code>3</code> æ¢æå¯è°ç kï¼å°±æ¯ <code>K-Sigma</code> ç®æ³ã</p>
+</blockquote>
+</blockquote>
+<hr>
+<h2 id="3-ç®æ³æ¬ä½äºæ­¥èµ°">3. ç®æ³æ¬ä½ï¼äºæ­¥èµ°</h2>
+<p><img src="https://img2024.cnblogs.com/blog/3622693/202612/3622693-20261216230017654-1733619969.png" alt="Snipaste_2026-12-16_23-00-07" loading="lazy"></p>
+<ul>
+<li>ç¨ä¸ä¸ªæç®ä¾å­è¯´æï¼æ°å­é½å¾å¥½ç®ï¼ï¼</li>
+</ul>
+<p><strong>åºçº¿æ°æ®</strong>ï¼ææå¡å¨æ¯åéååºæ¶é´ï¼åä½ msï¼å± 10 ä¸ªï¼ï¼<br>
+<code>100, 105, 98, 102, 110, 95, 103, 107, 99, 101</code></p>
+<ul>
+<li>æ»å 1020ï¼<strong>Î¼ = 102.0</strong></li>
+<li>åç¹åå·®ï¼â2, +3, â4, 0, +8, â7, +1, +5, â3, â1</li>
+<li>åå·®å¹³æ¹åï¼4+9+16+0+64+49+1+25+9+1 = 178</li>
+<li><strong>Ï = â(178/10) = â17.8 â 4.22</strong></li>
+</ul>
+<p>å k = 3ï¼æ­£å¸¸åºé´å°±æ¯ï¼</p>
+<pre><code>[ 102 â 3Ã4.22 , 102 + 3Ã4.22 ] = [ 89.3 , 114.7 ]
+</code></pre>
+<p>æ¥ä¸æ¥æ°æ¥çç¹ï¼<code>108</code> å¨åºé´åï¼æ­£å¸¸ï¼<code>150</code> è¶åºä¸éï¼å¼å¸¸ï¼<code>85</code> ä½äºä¸éï¼å¼å¸¸ï¼<code>112</code> å¨åºé´åï¼æ­£å¸¸ãETCã</p>
+<blockquote>
+<p>å°ç»èï¼ä¸¥æ ¼è¯´ç¨æ ·æ¬ä¼°è®¡æ»ä½æ¶è¦é¤ä»¥ nâ1ãè¿éç¨ nâ1=9 ä¼å¾å° Ïâ4.45ï¼åºé´åªæ¯ç¥å¾®å®½ä¸ç¹ï¼ä¸å½±åçè§£ã</p>
+</blockquote>
+<hr>
+<h2 id="4-k-æä¹å®ä¸¥ä¸æ¾çæè¡¡">4. k æä¹å®ï¼ä¸¥ä¸æ¾çæè¡¡</h2>
+<p>k ç¸å½äº<strong>âè­¦æ¥çµæåº¦âçæé®</strong>ï¼</p>
+<p><img src="https://img2024.cnblogs.com/blog/3622693/202612/3622693-20261216230220111-116162807.png" alt="image" loading="lazy"></p>
+<p>ä½ æå¨æ»åå°±è½çå°ååãå k å¼å¯¹åºçâ<strong>æ­£å¸¸ç¹è¢«è¯¯å¤ä¸ºå¼å¸¸</strong>âçæ¦çå¦ä¸ï¼</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>åºé´å¤çæ­£å¸¸ç¹æ¯ä¾</th>
+<th>è¯´æ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>â 31.7%</td>
+<td>å¤ªææï¼å¤©å¤©è¯¯æ¥</td>
+</tr>
+<tr>
+<td>2</td>
+<td>â 4.6%</td>
+<td>æ¯è¾ææ</td>
+</tr>
+<tr>
+<td>3</td>
+<td>â 0.27%</td>
+<td>å¸¸ç¨é»è®¤ï¼å¹³è¡¡</td>
+</tr>
+<tr>
+<td>4</td>
+<td>â 0.006%</td>
+<td>å¾å®½æ¾ï¼å¤§å¼å¸¸ææ¥</td>
+</tr>
+</tbody>
+</table>
+<p>å®éæåµè¦æ³¨æä¸¤ç¹ï¼</p>
+<ul>
+<li><strong>è¯¯æ¥ç´¯ç§¯</strong>ï¼k=3 çèµ·æ¥ä¸æ ä¸å¤±ï¼ä½ä¸å¤©éé 1000 ä¸ªç¹ï¼ä»å¯è½ååºä¸¤ä¸ä¸ªè¯¯æ¥ãå·¥ç¨ä¸éå¸¸è¦æ±â<strong>è¿ç»­å¤ä¸ªç¹å¼å¸¸</strong>âæâ<strong>æç»­è¶è¿ä¸æ®µæ¶é´</strong>âæççåè­¦ã</li>
+<li><strong>ãåä¾§ããè¿æ¯ãåä¾§ã</strong>ï¼å¦æææ åªä¼åä¸å¼å¸¸ï¼å¦ååºå»¶è¿ãæ¸©åº¦ï¼ï¼å¯ä»¥åªè®¾ä¸é Î¼ + kÏï¼æ<strong>çµæåº¦</strong>éä¸­å¨ä¸ä¾§ï¼ä¼<strong>ååæ³¢å¨</strong>çæç¨<strong>åä¾§åºé´</strong>ã</li>
+</ul>
+<hr>
+<h2 id="5-å¸¸è§çåx5é¢è¯å¸¸é®">5. å¸¸è§çåx5ï¼é¢è¯å¸¸é®ï¼</h2>
+<ol>
+<li>
+<p><strong>æ°æ®ä¸æä»ãæ­£æåå¸ã</strong>ãæ¯å¦ç¨æ·æ¶è´¹éé¢ãç½ç»æµéï¼å¾å¾ä¸¥éå³åï¼å°æ°æå¤§å¼æåºé¿å°¾ï¼ï¼Î¼ Â± kÏ ä¼å¤±çµãå¯ä»¥<strong>ååå¯¹æ°</strong>æå®âæå¯¹ç§°âï¼æèæ¹ç¨ä¸é¢ç¬¬ 6 èçãç¨³å¥çæ¬ãã</p>
+</li>
+<li>
+<p><strong>ãå¼å¸¸å¼ãä¼æ±¡æ åå¼ Î¼ å æ åå·® Ï</strong>ããæç«¯å¼ãä¼æãå¹³åå¼ãæ¬é«ãæãæ åå·®ãæå¤§ï¼å¯¼è´ãéå¼ãè¿å®½ï¼ãçæ­£å¼å¸¸ãåèæ£ä¸åºæ¥ï¼å« <code>masking</code>ï¼ããæç«¯å¼ãå¤çåºæ¯åºè¯¥ç¨ãä¸­ä½æ°ãå ãMADãã</p>
+</li>
+<li>
+<p><strong>è¶å¿åå¨ææ§</strong>ãç½ç«çè®¿é®éç½å¤©é«ãåæ¨ä½ï¼å¦ææ¿å¨å¤©æ°æ®ä¸èµ·ç® Î¼ å Ïï¼åæ¨å¿ç¶è¢«æ¥æå¼å¸¸ãæ­£ç¡®åæ³æ¯ãææ¶æ®µåç»ãï¼æ¯å¦âåä¸å¨åä¸å°æ¶æ¯âï¼æååãå·®åããå»ãå­£èãã</p>
+</li>
+<li>
+<p><strong>æ åå·® Ï = 0</strong>ãå¦æãåºçº¿çªå£ãéæ°æ®å¨æ¯åä¸ä¸ªå¼ï¼æºå¨äººä¸æ ·çãæå®è¾åºãï¼ï¼Ï ä¸º 0ï¼åºé´ç¼©æä¸ä¸ªç¹ï¼ä»»ä½å¾®å°æ³¢å¨é½ä¼è¢«æ¥å¼å¸¸ï¼éè¦ç» Ï è®¾ä¸ä¸ªæå°ä¸éã</p>
+</li>
+<li>
+<p><strong>ãå·å¯å¨ãçæ ·æ¬å¤ªå°</strong>ãåä¸çº¿æ²¡åå²æ°æ®ï¼10 ä¸ªç¹ç®åºç Ï å¾ä¸ç¨³å®ï¼ç»éªä¸è³å°è¦æå åä¸ªç¹ï¼ã</p>
+</li>
+</ol>
+<hr>
+<h2 id="6-ç¨³å¥åçº§çä¸­ä½æ°--madç»å¯¹ä¸­ä½å·®">6. ç¨³å¥åçº§çï¼ä¸­ä½æ° + MADï¼ç»å¯¹ä¸­ä½å·®ï¼</h2>
+<ul>
+<li>æâãåå¼Î¼ã + ãæ åå·®Ïãâæ¢æâãä¸­ä½æ°ã + ãç»å¯¹ä¸­ä½å·®ãâï¼</li>
+</ul>
+<pre><code>MAD = ä¸­ä½æ°( |æ¯ä¸ªæ° â ä¸­ä½æ°| )
+æ­£å¸¸åºé´ = ä¸­ä½æ° Â± k Ã 1.4826 Ã MAD
+</code></pre>
+<ul>
+<li><strong>ä¸­ä½æ°</strong>ï¼ææ°æ®æå¥½éç«ä¸­é´çé£ä¸ªæ°ï¼ä¸åæç«¯å¼å½±åã</li>
+<li><strong>MAD</strong>ï¼æ¯ä¸ªæ°å°ä¸­ä½æ°çè·ç¦»ï¼ååä¸­ä½æ°ï¼åæ ·æ¯âææ±¡æâçå°ºå­ã</li>
+<li>ä¹ <strong>1.4826</strong> æ¯ä¸ºäºè®©å®å¨æ­£æåå¸ä¸åå¥½å Ï å¯¹é½ï¼è¿æ · k=3 ä»å¯¹åº 99.7%ã</li>
+</ul>
+<p>å¾å¤åºï¼å¦ rtdipãPaddleTSï¼ç <code>K-Sigma</code> <strong>æ£æµ</strong>ç´æ¥æä¾ <code>use_median=True</code> è¿ä¸ªå¼å³ï¼å°±æ¯åæ¢å°è¿å¥çæ¬ã</p>
+<p>å¦å¤è¦è¯´æ¸æ¥ï¼<code>K-Sigma</code> åªè´è´£<strong>åç°å¼å¸¸</strong>ï¼ä¸è´è´£ãè§£éåå ãï¼å®åè®¾ä½ ç»çãåºçº¿çªå£ãæ¬èº«æ¯å¹²åçã</p>
+<hr>
+<h2 id="7-è½ç´æ¥è·ç-python-ä»£ç ">7. è½ç´æ¥è·ç Python ä»£ç </h2>
+<pre><code class="language-python">import math
+
+base = [100, 105, 98, 102, 110, 95, 103, 107, 99, 101]   # åºçº¿çªå£
+new  = [108, 97, 150, 85, 112, 101, 160, 92]              # å¾æ£æµçæ°æ°æ®
+k = 3
+
+mu = sum(base) / len(base)
+sigma = math.sqrt(sum((x - mu) ** 2 for x in base) / len(base))
+lo, hi = mu - k * sigma, mu + k * sigma
+
+anomalies = [x for x in new if x &lt; lo or x &gt; hi]
+
+print(round(mu, 2), round(sigma, 2))      # 102.0 4.22
+print(round(lo, 1), round(hi, 1))          # 89.3 114.7
+print(anomalies)                           # [150, 85, 160]
+</code></pre>
+<p><img src="https://img2024.cnblogs.com/blog/3622693/202612/3622693-20261216231232333-2037305415.png" alt="image" loading="lazy"></p>
+<blockquote>
+<blockquote>
+<p>çå®ç³»ç»éæ <code>base</code> æ¢æä¸ä¸ªãæ»å¨çªå£ãï¼å¦æè¿ 60 ä¸ªç¹ï¼ï¼æ¯æ¥ä¸ä¸ªæ°ç¹ç®ä¸æ¬¡å³å¯ï¼<br>
+ç® <code>Ï</code> ç¨ <code>collections.deque</code> ç»´æ¤çªå£æçå°±è¶³å¤ã</p>
+</blockquote>
+</blockquote>
+<hr>
+<h2 id="8-å®åå¶ä»æ¹æ³æ¯æä¹æ ·">8. å®åå¶ä»æ¹æ³æ¯æä¹æ ·</h2>
+<table>
+<thead>
+<tr>
+<th>æ¹æ³</th>
+<th>å¤æ­æ¹å¼</th>
+<th>éååºæ¯</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>K-Sigma</strong></td>
+<td>è¶åº Î¼ Â± kÏ</td>
+<td>è¿ä¼¼æ­£æãåææ ãè®¡ç®æå¿«</td>
+</tr>
+<tr>
+<td>IQR ç®±çº¿å¾æ³</td>
+<td>è¶åº Q1â1.5Â·IQR æ Q3+1.5Â·IQR</td>
+<td>åææ°æ®ãææç«¯å¼æ±¡æ</td>
+</tr>
+<tr>
+<td>Grubbs æ£éª</td>
+<td>æå¤§æ®å·®æ¯å¦è¶ä¸´çå¼</td>
+<td>åªæ¾æçªåºçé£ä¸ä¸¤ä¸ªç¹</td>
+</tr>
+<tr>
+<td>ææ°å æ EWMA</td>
+<td>ç¨å æè¿åå¼åé¢æµåæ¯æ®å·®</td>
+<td>æ¢è¶å¿ååãçªå¢çªéæ£æµ</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>K-Sigma</code> ç®æ³</li>
+</ul>
+<blockquote>
+<blockquote>
+<ul>
+<li>æå¤§çä¼ç¹: <strong>ç®åãå¿«ãå¯è§£é</strong></li>
+</ul>
+<blockquote>
+<ul>
+<li>åªéç»´æ¤2ä¸ªæ°ï¼Î¼ å Ïï¼ï¼å¹¶è§£éâå®åç¦»æ­£å¸¸ 4 ä¸ªæ åå·®âã</li>
+<li>å®ä¸éè¦ä»»ä½å³äº<strong>æ°æ®åå¸çåéªç¥è¯</strong>ï¼å³ä¾¿æ¯æ°æ®å­å¨<strong>å¤å³°åå¸</strong>æ<strong>éæ­£æåå¸</strong>ï¼ä¹å¯ä»¥ä½¿ç¨è¯¥ç®æ³è¿è¡æ£æµã</li>
+</ul>
+</blockquote>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<ul>
+<li>ç¼ºç¹ï¼åªéç¨äºãåææ ããä¸åå³°åå¸å¹³ç¨³çæ°æ®ï¼å¤ææ ç¸å³æ§ï¼æ¯å¦âCPU ä¸é«ä½åå­æ´æ¶¨âï¼å®å°±æ è½ä¸ºåï¼è¦äº¤ç»å­¤ç«æ£®æãPCA ä¹ç±»çæ¹æ³ãå¨æäºæåµä¸ï¼å®å¯è½ä¼å¿½ç¥ä¸äºéè¦çå¼å¸¸å¼æå°æ­£å¸¸æ°æ®è¯¯æ¥ä¸ºå¼å¸¸å¼ãå æ­¤ï¼æä»¬éè¦æ ¹æ®å·ä½æåµéæ©åéçå¼å¸¸æ£æµç®æ³ã</li>
+<li>å¾å¤ç³»ç»çåæ³ï¼<strong>K-Sigma æå¤´éµåãæ¥å¸¸ååºãï¼ãå¤ææ¨¡åãè¡¥ç²åº</strong>ã</li>
+</ul>
+</blockquote>
+</blockquote>
+<h2 id="x-å°ç»">X. å°ç»</h2>
+<ul>
+<li><strong>K-Sigma ç®æ³ = æ¿ãå¹³åæ°Î¼ãå½ä¸­å¿ããæ åå·®Ïãå½å»åº¦å°ºï¼ç»ä¸é Î¼ Â± kÏ çâå®å¨çº¿âï¼æ°æ°æ®è·³åºçº¿å¤å°±æ¥è­¦ã</strong></li>
+</ul>
+<blockquote>
+<blockquote>
+<p>å®çãçè®ºä¾æ®ãæ¯ãæ­£æåå¸ãç 68â95â99.7 æ³åï¼<br>
+k è¶å°è¶çµæä½è¯¯æ¥è¶å¤ï¼k=3 æ¯ãæç»å¸é»è®¤å¼ãï¼<br>
+ç°å®<strong>æ°æ®ä¸è§å</strong>æ¶ï¼è®°å¾ç¨ãä¸­ä½æ° + MAD çæ¬ãæãææ¶æ®µåç»ãååç®ã</p>
+</blockquote>
+</blockquote>
+<h1 id="f-éå½">F éå½</h1>
+<h2 id="f1-madç»å¯¹ä¸­ä½å·®">F.1 MADï¼ç»å¯¹ä¸­ä½å·®ï¼</h2>
+<h3 id="mad-çå®ä¹">MAD çå®ä¹</h3>
+<ul>
+<li><strong>MAD = Median Absolute Deviation</strong></li>
+</ul>
+<blockquote>
+<blockquote>
+<p><strong>Median Absolute Deviation from the Median</strong><br>
+ä¸­æéå¸¸ç§°<strong>ä¸­ä½æ°ç»å¯¹åå·®</strong>ï¼ä¹æè¯ä½<strong>ç»å¯¹ä¸­ä½å·®</strong>çã</p>
+</blockquote>
+</blockquote>
+<ul>
+<li>æå¼ç3ä¸ªè¯ï¼</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>è¯</th>
+<th>å«ä¹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Median</strong></td>
+<td>ä¸­ä½æ°ï¼æå¥½éåæ­£ä¸­é´çé£ä¸ªæ°ï¼</td>
+</tr>
+<tr>
+<td><strong>Absolute</strong></td>
+<td>ç»å¯¹å¼ï¼åªå³å¿è·ç¦»ï¼ä¸ç®¡å¨å·¦è¾¹è¿æ¯å³è¾¹ï¼</td>
+</tr>
+<tr>
+<td><strong>Deviation</strong></td>
+<td>åå·®ï¼æ¯ä¸ªæ°å°ä¸­å¿å·®å¤è¿ï¼</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>è®¡ç®å¬å¼ï¼</li>
+</ul>
+<pre><code>MAD = median( | xâ â median(x) | , | xâ â median(x) | , â¦ , | xâ â median(x) | )
+</code></pre>
+<blockquote>
+<blockquote>
+<p>ä¹å°±æ¯2æ­¥ï¼<strong>åæ±ä¸­ä½æ°ï¼åæ±ææç¹å°ä¸­ä½æ°çè·ç¦»çä¸­ä½æ°ã</strong></p>
+</blockquote>
+</blockquote>
+<ul>
+<li>å®¹ææ··æ·çç¹ x2ï¼</li>
+</ul>
+<blockquote>
+<blockquote>
+<ul>
+<li><strong>å«åå¦ä¸ä¸ª MAD ææ··</strong>ï¼ç»è®¡å­¦é Mean Absolute Deviationï¼å¹³åç»å¯¹åå·®ï¼ä¹ç¼©åä¸º <code>MAD</code>ã</li>
+</ul>
+<blockquote>
+<p>å¤å«æ¶çãè®¡ç®ä¸­å¿ç¨ã median(ä¸­ä½) è¿æ¯ <code>mean</code>(å¹³å)ï¼<strong>Median</strong> Absolute Deviation æ¯ç¨³å¥ç»è®¡éç MADï¼ç± Hampel æ¨å¹¿ï¼ï¼<strong>Mean</strong> Absolute Deviation åç¨å¹³åæ°ãæ¬æè¯´çé½æ¯ä¸­ä½æ°çã</p>
+</blockquote>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<ul>
+<li><strong>ä¸ºä»ä¹è¿è¦ä¹ 1.4826</strong>ï¼ MAD çéçº§æ¯æ åå·® Ï å°ä¸ç¹ï¼ãæ­£æåå¸ãä¸ <code>1.4826 Ã MAD â Ï</code>ï¼1.4826 = 1/0.6745ï¼ãä¹ä¸å®ä»¥åï¼k=3 ä»ç¶å¯¹åºæ­£æåå¸ä¸ 99.7% çè¦çèå´ï¼æä»¥ä¹å«âãç¨³å¥æ åå·®ãâã</li>
+</ul>
+</blockquote>
+</blockquote>
+<hr>
+<h3 id="å¾è§£-mad-çè®¡ç®è¿ç¨">å¾è§£ MAD çè®¡ç®è¿ç¨</h3>
+<ul>
+<li>ç¨ 9 ä¸ªæ°æ®ï¼<code>12, 13, 14, 15, 16, 17, 18, 20, 60</code>ï¼å 8 ä¸ªé½æ­£å¸¸ï¼æå 60 æ¯ä¸ä¸ªæ··è¿æ¥çå¼å¸¸å¼ï¼ã</li>
+</ul>
+<p>ç¬¬ä¸æ­¥ï¼åææ°æ®ä»å°å°å¤§æå¥½éï¼æ­£ä¸­é´é£ä¸ªæ°å°±æ¯ä¸­ä½æ°ï¼ç¬¬äºæ­¥ï¼è®¡ç®æ¯ä¸ªç¹å°ä¸­ä½æ°çè·ç¦»ï¼ç¬¬ä¸æ­¥ï¼æè¿äºè·ç¦»<strong>éæ°æé</strong>ï¼ååæ­£ä¸­é´çé£ä¸ªæ°ã</p>
+<p><img src="https://img2024.cnblogs.com/blog/3622693/202612/3622693-20261216232916525-1888382836.png" alt="image" loading="lazy"></p>
+<p>å¾ä¸­èè²æ è®°è¡¨ç¤ºä¸­ä½æ°ï¼æ©è²æ è®°è¡¨ç¤ºé£ä¸ªå¼å¸¸å¼ 60ãå¯ä»¥çå°ï¼60 å°ä¸­ä½æ°çè·ç¦»è¢«ç®æäº 44ï¼ä½å¨ç¬¬ä¸æ­¥éæ°æéåï¼44 ä»ç¶æå¨éå°¾ï¼è MAD åªåæå¨ç¬¬ 5 ä½çé£ä¸ªæ°ï¼ä¹å°±æ¯æ­£ä¸­é´çæ°ï¼ï¼æä»¥ <strong>MAD = 2</strong>ã</p>
+<p>æäº MADï¼æå®æ¢ç®æâç¨³å¥æ åå·®âï¼åå¥ç¨ K-Sigma çåæ³ï¼</p>
+<ul>
+<li>ç¨³å¥æ åå·® Ï* = 1.4826 Ã MAD = 1.4826 Ã 2 â <strong>2.97</strong></li>
+<li>æ­£å¸¸åºé´ = 16 Â± 3 Ã 2.97 = <strong>[7.1, 24.9]</strong> â 60 è¿è¿è½å¨åºé´å¤ï¼æ£åºå¼å¸¸ â</li>
+</ul>
+<p>ä¸ºä»ä¹è¿å¥æ¹æ³æ¯<strong>ä¼ ç»åæ³</strong>å¼ºï¼æä¸¤ç§åºé´ç»å¨ä¸èµ·å¯¹æ¯ä¸ä¸ï¼åæ ·è¿ 9 ä¸ªæ°ï¼ï¼</p>
+<p><img src="https://img2024.cnblogs.com/blog/3622693/202612/3622693-20261216232925385-703997409.png" alt="image" loading="lazy"></p>
+<p>å¾ä¸­ä¸æ¹ç°è²å¸¦æ¯ä¼ ç»åæ³çæ­£å¸¸åºé´ï¼ä¸æ¹ç»¿è²å¸¦æ¯ MAD æ³å¾å°çæ­£å¸¸åºé´ï¼æ¯ä¸ªç¹é½å¯¹åºä¸ä¸ªæ°æ®ã</p>
+<ul>
+<li><strong>ä¼ ç»åæ³ï¼åå¼ + æ åå·®ï¼</strong>ï¼60 è¿ä¸ªå¼å¸¸å¼æå¹³åæ°ä» 16 æé«å° 20.6ï¼æ´ä¸¥éçæ¯ææ åå·®ä» 2.97 æé«å° 14.1ãç»æä¸éåæ 63.0ï¼è 60 æ¯ 63.0 å°ï¼äºæ¯å¼å¸¸å¼åèè½è¿äºâæ­£å¸¸åºé´âï¼é ææ¼æ¥ãè¿å°±æ¯åé¢æå°ç <strong>maskingï¼æ©è½ï¼</strong>ï¼æç«¯å¼ææ­£å¸¸åºé´æå¤§ï¼åèæ©çäºå®èªå·±ã</li>
+<li><strong>MAD æ³</strong>ï¼è®¡ç®ä¸­ä½æ°æ¶ï¼60 æå¨éå°¾ï¼æ è®ºå¤å¤§é½ä¸ä¼æ¹åä¸­ä½æ° 16ï¼è®¡ç® MAD æ¶ï¼60 çè·ç¦» 44 ä¹æå¨éå°¾ï¼æ è®ºå¤å¤§é½ä¸ä¼æ¹åç¬¬ 5 ä¸ªè·ç¦» 2ãæä»¥æ¯ä¸ªè¾¹çå¼æå¤åªè½æªå¨ä¸­ä½æ°å MAD åä¸ä¸ªä½ç½®ï¼è¿å°±æ¯å®è¢«ç§°ä¸ºâç¨³å¥ï¼robustï¼âçåå ï¼çè®ºä¸ï¼å³ä½¿æè¿ä¸åï¼50%ï¼çæ°æ®é½æ¢æä»»æå¼ï¼MAD ä¹ä¸ä¼è¢«å¸¦åï¼è¿è¢«ç§°ä¸º 50% å´©æºç¹ã</li>
+</ul>
+<p>å¯¹æ¯æ»ç»ï¼<strong>Ï ä¼è¢«ãå¼å¸¸å¼ãâæåâï¼ãMADã ä¸ä¼</strong>ãæä»¥ï¼å½æ°æ®å¯è½æèç¹ï¼ææ¸ä¸åæ°æ®æ¯å¦ãæ­£æåå¸ãæ¶ï¼æ K-Sigma éçâå¹³åæ° + æ åå·®âæ¢æâä¸­ä½æ° + 1.4826ÃMADâï¼å°±æ¯ç¨³å¥çç K-Sigma æ£æµå¨ï¼R è¯­è¨éç <code>mad()</code> é»è®¤å°±ä¹å¥½äº 1.4826ï¼ä¸ç¨åæå¨ä¹ï¼ã</p>
+<h1 id="y-æ¨èæç®">Y æ¨èæç®</h1>
+<ul>
+<li>Apache IotDB-Quality</li>
+</ul>
+<blockquote>
+<blockquote>
+<ul>
+<li><a href="https://thulab.github.io/iotdb-quality/zh/V1.0.x/AnomalyDetection/KSigma.html" target="_blank" rel="noopener nofollow">https://thulab.github.io/iotdb-quality/zh/V1.0.x/AnomalyDetection/KSigma.html</a></li>
+<li><a href="https://thulab.github.io/iotdb-quality/zh/V2.0.x/AnomalyDetection/KSigma.html" target="_blank" rel="noopener nofollow">https://thulab.github.io/iotdb-quality/zh/V2.0.x/AnomalyDetection/KSigma.html</a></li>
+</ul>
+</blockquote>
+</blockquote>
+<h1 id="x-åèæç®">X åèæç®</h1>
 
 
 </div>
@@ -2430,28 +2157,28 @@ Test-NetConnection -ComputerName 127.0.0.1 -Port 1883
 
             </div>
             <div class="postDesc">posted @ 
-<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 12:13">2026-12-16 12:13</span>&nbsp;
-<a href="https://www.cnblogs.com/hugogoos">ITè§åå¸</a>&nbsp;
-éè¯»(<span id="post_view_count">71</span>)&nbsp;
+<span id="post-date" data-last-update-days="0.008333333333333333" data-date-updated="2026-12-16 23:29">2026-12-16 23:17</span>&nbsp;
+<a href="https://www.cnblogs.com/know-data">æ°æ®ç¥é³</a>&nbsp;
+éè¯»(<span id="post_view_count">19</span>)&nbsp;
 è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
-<a href="javascript:void(0)" onclick="AddToWz(23900231);return false;">æ¶è</a>&nbsp;
-<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fhugogoos%2Fp%2F23900231&amp;targetId=23900231&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
+<a href="javascript:void(0)" onclick="AddToWz(23990096);return false;">æ¶è</a>&nbsp;
+<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fknow-data%2Fp%2F23990096&amp;targetId=23990096&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
 </div>
          ]]>
     </description>
     </item>
 <item>
-    <title><![CDATA[ è®¾è®¡æ¨¡å¼ä¹æ¡¥æ¥æ¨¡å¼ï¼ä¸åéå­¦ä¼ä¸ä¸ªè®¾è®¡æ¨¡å¼ï¼ ]]></title>
-    <link>https://www.cnblogs.com/jilodream/p/23987890</link>
-    <guid>421bd11b0ebace8137960507baa82465</guid>
+    <title><![CDATA[ three.js/WebGLå®ç°3Déè£ç®±å åºç®¡ç ä¹ å ä½ç¼ç ä¸å ç¨æ ¡éª ]]></title>
+    <link>https://www.cnblogs.com/yeyunfei/p/23665170/threejs-webgl-3d-container-yard-slots</link>
+    <guid>16af135c0d7bc407a106e08dab85af96</guid>
     <description>
     <![CDATA[ 
             <h1 class="postTitle">
-                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/jilodream/p/23987890" title="åå¸äº 2026-12-16 11:08">
+                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/yeyunfei/p/23665170/threejs-webgl-3d-container-yard-slots" title="åå¸äº 2026-12-16 23:11">
     
 
-    <span role="heading" aria-level="2">è®¾è®¡æ¨¡å¼ä¹æ¡¥æ¥æ¨¡å¼ï¼ä¸åéå­¦ä¼ä¸ä¸ªè®¾è®¡æ¨¡å¼ï¼</span>
+    <span role="heading" aria-level="2">three.js/WebGLå®ç°3Déè£ç®±å åºç®¡ç ä¹ å ä½ç¼ç ä¸å ç¨æ ¡éª</span>
     
 
 </a>
@@ -2459,387 +2186,523 @@ Test-NetConnection -ComputerName 127.0.0.1 -Port 1883
             </h1>
             <div class="clear"></div>
             <div class="postBody">
-                <div id="cnblogs_post_body" class="blogpost-body blogpost-body-html">
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ¡¥æ¥æ¨¡å¼çå®ä¹æ¯è¿æ ·çï¼</span><br><strong><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px; color: rgba(255, 0, 0, 1)">æ¡¥æ¥ï¼Bridgeï¼æ¯ç¨äºææ½è±¡åä¸å®ç°åè§£è¦ï¼ä½¿å¾äºèå¯ä»¥ç¬ç«ååãè¿ç§ç±»åçè®¾è®¡æ¨¡å¼å±äºç»æåæ¨¡å¼ï¼å®éè¿æä¾æ½è±¡ååå®ç°åä¹é´çæ¡¥æ¥ç»æï¼æ¥å®ç°äºèçè§£è¦ã</span></strong></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ¡¥æ¥æ¨¡å¼çå®ä¹æ¯è¾å¤æï¼æä»¬åä¸è¦æ§çäºå¯¹å®ä¹ççè§£ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">åæ¥çè¿æ ·ä¸ä¸ªå®éçé®é¢èæ¯ï¼å¨é¢åå¯¹è±¡çè®¾è®¡çå¿µä¸­ï¼æä»¬è¦å°½å¯è½çå°ä»»ä½äºç©é½åè£æä¸ä¸ªå¯¹è±¡ãä½æ¯è¿å¤çå¯¹è±¡åè£ï¼ä¼å¯¼è´åºå±çåç§ç±»è¶æ¥è¶å¤ãç»´æ¤èµ·æ¥éå¸¸å¤æãè®¾æ³è¿æ ·ä¸ä¸ªåºæ¯ï¼ç°å¨æå¾å¤æ±½è½¦åçï¼å°ç±³ï¼çæ³ï¼èæ¥ï¼å¥é©°ï¼å®é©¬ãæ¯ä¸ªåçä¸è¾¹åå¯è½æå¤ç§çè½¦åï¼æsuvï¼è·è½¦ï¼æ¦å¿µè½¦ï¼åå¡è½¦ï¼ç­ç­ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">åè¥å¯¹æ¯ä¸ç§è½¦é½åå»ºä¸ä¸ªç±»å®ä¹ï¼åè®¾æNä¸ªåçï¼Mç§è½¦åï¼ä»ooçè§åº¦ï¼è¦å®ä¹çç±»çæ»æ°å°±æ¯ï¼N*M,å¹¶ä¸æ¯æ°å¼å¥ä¸ä¸ªåçåè¦å®ä¹Mä¸ªç±»ï¼æ¯æ°å¼å¥ä¸ç§è½¦åï¼åè¦å®ä¹Nä¸ªç±»ãä»å¼é­ååçè§åº¦æ¥çï¼è½ç¶é½æ¯æ°å¢ç±»ï¼ç»´æ¤é¾åº¦å°äºä¸å°ï¼ä½æ¯é¡¶ä¸ä½ç±»çæ°éå®å¨å¤ªå¤äºãè¿å°±æ¯ä¸ä¸ªå¸åçç±»çç¸é®é¢ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æå¥åæ³å¢ï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">éè¿ç»åä¼åç»§æ¿çæ¹å¼ï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æä»¬å®ä¹ä¸¤ç§ç±»åçç±»ï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">åçç±»</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">è½¦åç±»</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">åçç±»ä¸­ææè½¦åç±»çå¼ç¨ï¼ä»èå½¢æä¸ä¸ªç»åãè¿æ ·æä»¬å®éå®ä¹çç±»ï¼åªéè¦N+Mç§å°±å¯ä»¥ãæ¯æå±ä¸ä¸ªæ°çåçæèè½¦åï¼å®éåªéè¦æ°å®ä¹ä¸ä¸ªç±»å³å¯ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æä»¬å°è¿ä¸¤ç§ç±»åå«ä½å±ï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ´å¤çä»£è¡¨ä¸å±è¡ä¸ºï¼æ´å¤çæ´é²ç»è°ç¨æ¹åç§åè½çç±»å--------&gt;<span style="color: rgba(0, 204, 255, 1)"><strong>æ½è±¡å±  Abstraction</strong></span></span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ´å¤çä»£è¡¨åºå±å·ä½çå®ç°è½åæå·ä½å®ç°--------&gt;<strong><span style="color: rgba(0, 204, 255, 1)">å®ç°å±  Implementor</span></strong></span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ½è±¡å±çå·ä½å®ç°ç±»ï¼éè¿ææå¼ç¨ï¼æ¥ä¾èµå®ç°å±çå·ä½å®ç°ç±»ï¼ä»èå½¢æä¸ä¸ªæ´ä½èåçè½åï¼è¿ç§æ¹å¼å°±ç§°ä¹ä¸ºæ¡¥æ¥æ¨¡å¼ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">è¿ä¸ªææå¼ç¨çè¡ä¸ºå°±æ¯æ¡¥ï¼bridgeï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">ç°å¨åå¤´åçåæççº¢è²å®ä¹ï¼æ¯ä¸æ¯å°±æ¸æ°å¤äºã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ¥çæä»¬æ¥çä¸ä¸ªå·ä½çä¾å­ï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">è¿æ¯ä»¥æ±½è½¦å®ä¹ä¸ºä¾ï¼</span><br><strong><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 18px; color: rgba(153, 204, 0, 1)">ä¼ ç»ooæ¨¡å¼ï¼</span></strong><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æä»¬çå·ä½è½¦ç±»ï¼ä¸å±æ¯ 2ä¸ªä¾åºååçï¼5ç§è½¦åï¼å±è®¡æ¯10ä¸ªç±»</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">ä»£ç å¦ä¸ï¼</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ½è±¡æ¥å£</span></p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">interface</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
+                    <div id="cnblogs_post_description" style="display: none">
+        
+        æ¸¯å£ç å¤´ä¸ç»´ç³»åç¬¬2ç¯ï¼å´ç»å ä½æ ¡éªå±å¼ three.js / WebGL 3D åºæ¯å®ç°ï¼ç»åäºå¼ ç³»ç»è§å¾è¯´æä¸å¡å¯¹è±¡ãæ°æ®ç»å®ãäº¤äºç¶æä¸å¼å¸¸å¤çï¼å¹¶æä¾å³é® JavaScript ä»£ç ã
+    </div>
+<div id="cnblogs_post_body" class="blogpost-body blogpost-body-html">
+<h2>åº</h2>
+<p>ä¸ä¸åæå²¸æ¡¥åæ³ä½å¯¹ä¸äºï¼è¿ä¸åççç®±å­ãéè£ç®±è¿ä¸ªä¸è¥¿å¯¹ä¸ç»´å±ç¤ºæºåå¥½ï¼å½¢ç¶è§æ´ï¼é¢è²ä¹æï¼æå è¡å°±åé£ä¹åäºãéº»ç¦æ¯ï¼ç»é¢å¥½çä»¥åï¼é®é¢æåå¼å§ï¼è¾å¥ä¸ä¸ªç®±å·ï¼è½ä¸è½æ¾å°ï¼æ¾å°äºï¼è½ä¸è½æï¼åå¤ç§»å°æè¾¹ï¼æè¾¹å°åºææ²¡æä½ç½®ï¼</p>
+<p>æçäºçåæ³å½ç¶æ¯æç®±å­æè¿å»ï¼åæ¹ä¸ä¸è¡¨éçåæ ãå¯è¿æ ·ä¸æ¥ï¼40 è±å°ºç®±åå°éå£è´ä½ãä¸é¢æ²¡ç®±å­ä¸é¢åç«çä¸ä¸ªãä¸¤ä¸ªäººåæ¶å äºä¸ä¸ªç©ºä½ï¼è¿å ä»¶äºå°±é½é ç¼åäºãå±å¹éçç®±å­åä¸ä¼åæ¤ï¼åç«¯è¿å¯è½è§å¾æå¾æºæ´é½ã</p>
+<p>æä»¥è¿ç¯ä¸ä»ææ½æ§ä»¶è®²èµ·ï¼åç»ç®±å­å®ä¸ªå°åãç®±åºãè´ãæãå±ï¼åä¸ªå¼ç»åèµ·æ¥ï¼ä½ç½®æè¯´å¾æ¸æ¥ãåæç®±å­æ¬èº«å å ä¸ªä½ç½®ãä¸é¢éè¦åªäºæ¯æãä¸é¢ææ²¡æé®æ¡ç®è¿å»ãä¸ç»´è´è´£æç»æå±ç¤ºåºæ¥ï¼è§ååå¨æ°æ®éç®æç½ã</p>
+<p>è¿æ¬¡å A åºçä¸å°åå åºãè§åä¹æ¶ä¸ä¸èå´ï¼æ®éå¹²è´§ç®±ï¼æ²¿è´æ¹åæ¾ç½®ï¼20 è±å°ºå ä¸ä¸ªåºç¡ååï¼40 è±å°ºå ç¸é»ä¸¤ä¸ªãå·èãå±é©åãééåå±åè®¾å¤è½åè¿è¦å¦å¤æ¥ä¸å¡è§åï¼åå«ææä¸ä¸ªææ½ææ´ä¸ªå åºå¶åº¦é½æåºæ¥ã</p>
+<p><img alt="A åºå åºä¸éé" data-src="https://img2024.cnblogs.com/blog/800616/202611/800616-20261114150243276-503288061.png" class="lazyload"></p>
+<h2>ä¸ãå°ååç¨³å®ï¼åæ åè®¡ç®</h2>
+<p>è´ä½è¿éç¨åé¨åºç¡ååç¼å·ï¼ä¸å¥ç¨è¹è¶éè½½è´å·è§åã<code>bay</code>ã<code>row</code>ã<code>tier</code> ä» 1 å¼å§ï¼ä½ç½®ç±åºåºåç¹ä¸é´è·ç®åºæ¥ãåé¢éæ°æçæ¨¡åï¼åªéè¦æ¹åºåºéç½®ã</p>
+<pre><code class="language-javascript">import * as THREE from 'three';
 
-}</span></pre>
-</div>
-<p>å¥é©°è½¦ååç³»åå®ç°ç±»</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">abstract</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">abstract</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive();
-</span><span style="color: rgba(0, 128, 128, 1)">3</span> 
-<span style="color: rgba(0, 128, 128, 1)">4</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzBusCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BenzCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼å¥é©°å¬äº¤è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzMPVCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BenzCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼å¥é©°åå¡è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzSedanCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BenzCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼å¥é©°è½¿è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzTruckCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BenzCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼å¥é©°å¡è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzSedanCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BenzCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼å¥é©°è½¿è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>BYDè½¦ååç³»åå®ç°ç±»</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">abstract</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">abstract</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive();
-</span><span style="color: rgba(0, 128, 128, 1)">3</span> 
-<span style="color: rgba(0, 128, 128, 1)">4</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydMPVCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BydCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼BYDåå¡è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydSedanCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BydCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼BYDè½¿è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydSUVCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BydCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼BYD SUVè½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydTruckCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BydCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼BYDå¡è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydBusCar <span style="color: rgba(0, 0, 255, 1)">extends</span><span style="color: rgba(0, 0, 0, 1)"> BydCar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼BYDå¬äº¤è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> 
-<span style="color: rgba(0, 128, 128, 1)">6</span> }</pre>
-</div>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;">ç±»å³ç³»å¦ä¸å¾ï¼ä¸é¾åç°ï¼å·ä½å®ç°ç±»å·²ç»å¼å§åçç²åº¦å¾ç»ï¼æ°ééå¸¸å¤ï¼è¿å¨æä»¬æ¥å¸¸å¼åä¸­å¾å¸¸è§ã</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;"><img src="https://img2024.cnblogs.com/blog/704073/202612/704073-20261216105400730-1116998345.png" alt="bridgetrade" loading="lazy"></span></p>
-<p>&nbsp;</p>
-<p><span style="color: rgba(153, 204, 0, 1)"><strong><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 18px">éæä¸ºæ¡¥æ¥æ¨¡å¼ï¼</span></strong></span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ½è±¡å±2ç§ä¾åºååçï¼å®ç°å±5ç§è½¦åï¼ä¸å±æ¯7ä¸ªç±»</span></p>
-<p>æ½è±¡å±æ½è±¡æ¥å£</p>
-<p>åçä¾åºå</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">interface</span><span style="color: rgba(0, 0, 0, 1)"> IVendor {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> startUpCar();
-</span><span style="color: rgba(0, 128, 128, 1)">3</span> }</pre>
-</div>
-<p>æ½è±¡å±å·ä½å®ç°ç±»ï¼</p>
-<p>Byd</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)"> 1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BydVendor <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> IVendor {
-</span><span style="color: rgba(0, 128, 128, 1)"> 2</span>     <span style="color: rgba(0, 0, 255, 1)">private</span><span style="color: rgba(0, 0, 0, 1)"> ICar car;
-</span><span style="color: rgba(0, 128, 128, 1)"> 3</span> 
-<span style="color: rgba(0, 128, 128, 1)"> 4</span>     <span style="color: rgba(0, 0, 255, 1)">public</span><span style="color: rgba(0, 0, 0, 1)"> BydVendor(ICar car) {
-</span><span style="color: rgba(0, 128, 128, 1)"> 5</span>         <span style="color: rgba(0, 0, 255, 1)">this</span>.car =<span style="color: rgba(0, 0, 0, 1)"> car;
-</span><span style="color: rgba(0, 128, 128, 1)"> 6</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)"> 7</span> 
-<span style="color: rgba(0, 128, 128, 1)"> 8</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> startUpCar() {
-</span><span style="color: rgba(0, 128, 128, 1)"> 9</span> <span style="color: rgba(0, 0, 0, 1)">        car.drive();
-</span><span style="color: rgba(0, 128, 128, 1)">10</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">11</span> 
-<span style="color: rgba(0, 128, 128, 1)">12</span> }</pre>
-</div>
-<p>å¥é©°</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)"> 1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BenzVendor <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> IVendor {
-</span><span style="color: rgba(0, 128, 128, 1)"> 2</span>     <span style="color: rgba(0, 0, 255, 1)">private</span><span style="color: rgba(0, 0, 0, 1)"> ICar car;
-</span><span style="color: rgba(0, 128, 128, 1)"> 3</span> 
-<span style="color: rgba(0, 128, 128, 1)"> 4</span>     <span style="color: rgba(0, 0, 255, 1)">public</span><span style="color: rgba(0, 0, 0, 1)"> BenzVendor(ICar car) {
-</span><span style="color: rgba(0, 128, 128, 1)"> 5</span>         <span style="color: rgba(0, 0, 255, 1)">this</span>.car =<span style="color: rgba(0, 0, 0, 1)"> car;
-</span><span style="color: rgba(0, 128, 128, 1)"> 6</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)"> 7</span> 
-<span style="color: rgba(0, 128, 128, 1)"> 8</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> startUpCar() {
-</span><span style="color: rgba(0, 128, 128, 1)"> 9</span> <span style="color: rgba(0, 0, 0, 1)">        car.drive();
-</span><span style="color: rgba(0, 128, 128, 1)">10</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">11</span> 
-<span style="color: rgba(0, 128, 128, 1)">12</span> }</pre>
-</div>
-<p>å®ç°å±æ½è±¡æ¥å£ï¼</p>
-<div class="cnblogs_code">
-<pre>1 public interface<span> ICar {
-2     void<span> drive();
-3 }</span></span></pre>
-</div>
-<p>&nbsp;æ½è±¡å±å·ä½å®ç°ç±»ï¼</p>
-<p>åç§è½¦å</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> SedanCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         System.out.println("ä½ å¥½ï¼è½¿è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-</span><span style="color: rgba(0, 128, 128, 1)">4</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">5</span> }</pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> MPVCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-    </span><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-        System.out.println(</span>"ä½ å¥½ï¼åå¡è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-    }
-}</span></pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> BusCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-    </span><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-        System.out.println(</span>"ä½ å¥½ï¼å¬äº¤è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-    }
-}</span></pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> SUVCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-    </span><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-        System.out.println(</span>"ä½ å¥½ï¼SUVè½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-    }
-}</span></pre>
-</div>
-<p>&nbsp;</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span> TruckCar <span style="color: rgba(0, 0, 255, 1)">implements</span><span style="color: rgba(0, 0, 0, 1)"> ICar {
-    </span><span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> drive() {
-        System.out.println(</span>"ä½ å¥½ï¼å¡è½¦è½¦ä¸»ï¼"<span style="color: rgba(0, 0, 0, 1)">);
-    }
-}</span></pre>
-</div>
-<p>æå»ºå³ç³»</p>
-<div class="cnblogs_code">
-<pre><span style="color: rgba(0, 128, 128, 1)">1</span> <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">class</span><span style="color: rgba(0, 0, 0, 1)"> Main {
-</span><span style="color: rgba(0, 128, 128, 1)">2</span>     <span style="color: rgba(0, 0, 255, 1)">public</span> <span style="color: rgba(0, 0, 255, 1)">static</span> <span style="color: rgba(0, 0, 255, 1)">void</span><span style="color: rgba(0, 0, 0, 1)"> main(String[] args) {
-</span><span style="color: rgba(0, 128, 128, 1)">3</span>         <span style="color: rgba(0, 128, 0, 1)">//</span><span style="color: rgba(0, 128, 0, 1)">å¥é©°å¡è½¦å®ä¾</span>
-<span style="color: rgba(0, 128, 128, 1)">4</span>         ICar car = <span style="color: rgba(0, 0, 255, 1)">new</span><span style="color: rgba(0, 0, 0, 1)"> TruckCar();
-</span><span style="color: rgba(0, 128, 128, 1)">5</span>         IVendor benzVendor = <span style="color: rgba(0, 0, 255, 1)">new</span><span style="color: rgba(0, 0, 0, 1)"> BenzVendor(car);
-</span><span style="color: rgba(0, 128, 128, 1)">6</span> <span style="color: rgba(0, 0, 0, 1)">        benzVendor.startUpCar();
-</span><span style="color: rgba(0, 128, 128, 1)">7</span> <span style="color: rgba(0, 0, 0, 1)">    }
-</span><span style="color: rgba(0, 128, 128, 1)">8</span> }</pre>
-</div>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;">ç±»å³ç³»å¦ä¸å¾ï¼</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px"><img src="https://img2024.cnblogs.com/blog/704073/202612/704073-20261216105456023-1021072956.png" alt="bridge" loading="lazy"></span></p>
-<p>&nbsp;</p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">è¿æ¶åæäººä¼æçé®äºï¼ä¸¤å±å¯¹è±¡æ¢ç¶æ²¡æç´æ¥çä¾èµå³ç³»ï¼è½å¦æ¢ä¸ªä½ç½®ï¼è½¦åææä¾åºååçå¯¹è±¡ï¼ç­æ¡æ¯è¯­æ³å±é¢å¯ä»¥çï¼ä½æ¯å®éå¼åè¿ç¨ä¸­ä¸å»ºè®®è¿æ ·æ å·®å«äº¤æ¢ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">éå¸¸ç±äºæ½è±¡å±è¦æ´é²ç»ç¨æ·çåå ï¼æ´å¤çä¼éæ©å°ä¸å±è¡ä¸ºå¯¹è±¡æ¾å¨æ½è±¡å±ã(é²çè¿æ¥ï¼æ¬æé¦åèªhttp://www.cnblogs.com/jilodream/ )åºå±å®ç°ä¸è¬ä¹ä¸åºè¯¥æ´é²ç»ç¨æ·ã</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">ä»ç±»çå¼ç¨ç»æä¸æ¥è¯´ï¼æ¡¥æ¥æ¨¡å¼åä»£çæ¨¡å¼/é¨é¢æ¨¡å¼/è´£ä»»é¾æ¨¡å¼/è£é¥°å¨æ¨¡å¼å¾åï¼é½æ¯å¨ä¸ä¸ªç±»ä¸­ï¼è®¾å®å¯¹å¦å¤ä¸ä¸ªç±»çææã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">ä½æ¯å èçè®¾è®¡ç®çæå¾å¤§çä¸åï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æ¡¥æ¥æ¨¡å¼æ¯å¸æé¿åè¿åº¦çç±»è®¾è®¡çç¸ï¼</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">èå¶å®å ç§æ¨¡å¼åæ¯å¸æ å¢å¼ºåºå±è½åæå±è½åºå±ä¸å¡ç­æ¹å¼æ¥å¯¹åºå±è½åè¿è¡ä»£çè®¿é®ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">è¿éå¸¸è®©åæ¬¡æ¥è§¦è®¾è®¡æ¨¡å¼çåå­¦å¤§æå°æï¼å¶å®å¤§å¯ä¸å¿ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">éå¸¸æ¥è¯´ï¼æä¸é¨åä»£ç ç»æï¼å¯è½ç±äºä¸å¡çéè¦ï¼åæ¶æ··åä½¿ç¨äºå ç§æ¨¡å¼ã</span><br><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">è®¾è®¡æ¨¡å¼æ¬è´¨ä¸ä¸æ¯ä¸ç§è½¯ä»¶ææ¯ï¼èæ¯ä¸ç§ä¸ºäºè§£å³æäºå®éåºæ¯çè®¾è®¡æè·¯ã</span></p>
-<p><span style="font-family: &quot;Microsoft YaHei&quot;; font-size: 14px">æä»¬å­¦ä¹ è®¾è®¡æ¨¡å¼æ¶ï¼ä¸åºè¯¥ç²æ´ççä»£ç ï¼æ¥å¤å®å®ä½¿ç¨åªç§æ¨¡å¼ï¼å¦ææäºæä¸ªå¯¹è±¡çå¼ç¨ï¼å°±æ¯ä»£çæ¨¡å¼ï¼ï¼èåºè¯¥æ¯æ ¹æ®ä¸å¡åºæ¯ï¼ç¡®å®ä½¿ç¨åªç§è®¾è®¡æ¨¡å¼ï¼ä»èå®ç°ã</span></p>
+const yard = { id: 'A', bays: 12, rows: 4, tiers: 3,
+  origin: [0, 0, 0], pitch: [6.2, 2.7, 2.6] };
+const slotKey = p =&gt; `${p.area}/${p.bay}/${p.row}/${p.tier}`;
 
-</div>
-<div id="MySignature" role="contentinfo">
-    <p style="background: #C0FFFF; padding: 10px; border: 1px dashed #E0E0E0; font: 100% å¾®è½¯éé»; color: #F00; text-align: center">
-å¦æä½ è§å¾åçä¸éï¼æ¬¢è¿è½¬è½½åç¹èµã
-è½¬è½½æ¶è¯·ä¿çä½èç½²åjilodream/çè¥ä¼_æ©èµè§£è±ï¼åå®¢é¾æ¥ï¼http://www.cnblogs.com/jilodream/</p>
+function occupiedCells(box) {
+  if (![20, 40].includes(box.feet)) throw new Error('ä¸æ¯æçç®±é¿');
+  return Array.from({ length: box.feet / 20 }, (_, offset) =&gt; ({
+    area: box.area, bay: box.bay + offset, row: box.row, tier: box.tier
+  }));
+}
+
+function inside(p, config) {
+  return p.area === config.id &amp;&amp;
+    [p.bay, p.row, p.tier].every(Number.isInteger) &amp;&amp;
+    p.bay &gt;= 1 &amp;&amp; p.bay &lt;= config.bays &amp;&amp;
+    p.row &gt;= 1 &amp;&amp; p.row &lt;= config.rows &amp;&amp;
+    p.tier &gt;= 1 &amp;&amp; p.tier &lt;= config.tiers;
+}
+
+function boxTransform(box, config) {
+  const cells = occupiedCells(box);
+  if (!cells.every(p =&gt; inside(p, config))) throw new Error('ç®±ä½è¶ç');
+  const [ox, oy, oz] = config.origin;
+  const [dx, dy, dz] = config.pitch;
+  const span = box.feet / 20;
+  const position = new THREE.Vector3(
+    ox + (box.bay - 1 + span / 2) * dx,
+    oy + (box.tier - 0.5) * dy,
+    oz + (box.row - 0.5) * dz
+  );
+  return { position, length: box.feet === 40 ? 12.192 : 6.058 };
+}
+</code></pre>
+<p>çå®ç®±ä½å°ºå¯¸åå ä½é´è·åå¼ãé´è·éåå«é¢çç¼éï¼ä¸è½æ¿å®ç´æ¥æä¼¸ç®±ä½ï¼å¦åå¾ä¸ææç®±å­é½ä¼åèä¸ç¹ï¼è¶çè¶å«æ­ã</p>
+<p><img alt="è´ä½ãæä½ãå±ä½ç´¢å¼" data-src="https://img2024.cnblogs.com/blog/800616/202611/800616-20261114150251683-494965250.png" class="lazyload"></p>
+<h2>äºãåæ¥éå ï¼åæ¥æ¯æ</h2>
+<p>å»ºç«å ç¨ç´¢å¼æ¶ä¿çå²çªä¿¡æ¯ãå¯¼å¥æ°æ®å·²ç»éå ï¼åé¢çç§»å¨é¢è§å°±ä¸è¯¥ç»§ç»­è£ä½ä¸åæ­£å¸¸ãä¸é¢çæ¯æè§ååªæ£æ¥æ¯ä¸ªåºç¡ååä¸æ¹æå ç¨ï¼å·ä½ç®±ååééçå å éå¶å¦ç±ä¸å¡æå¡å¤å®ã</p>
+<pre><code class="language-javascript">function buildOccupancy(boxes, config) {
+  const cells = new Map();
+  const ids = new Set();
+  const errors = [];
+  for (const box of boxes) {
+    if (ids.has(box.id)) { errors.push(`${box.id}: ç®±å·éå¤`); continue; }
+    ids.add(box.id);
+    let footprint;
+    try { footprint = occupiedCells(box); }
+    catch (error) { errors.push(`${box.id}: ${error.message}`); continue; }
+    for (const p of footprint) {
+      const key = slotKey(p);
+      if (!inside(p, config)) errors.push(`${box.id}: ${key} è¶ç`);
+      if (cells.has(key)) errors.push(`${box.id}: ä¸ ${cells.get(key)} éå `);
+      else cells.set(key, box.id);
+    }
+  }
+  for (const box of boxes) {
+    if (box.tier &lt;= 1 || ![20, 40].includes(box.feet)) continue;
+    for (const p of occupiedCells(box)) {
+      if (!cells.has(slotKey({ ...p, tier: p.tier - 1 }))) {
+        errors.push(`${box.id}: ä¸æ¹ç¼ºå°æ¯æ`);
+      }
+    }
+  }
+  return { cells, errors };
+}
+
+function blockers(box, occupancy, config) {
+  const found = new Set();
+  for (const p of occupiedCells(box)) {
+    for (let tier = p.tier + 1; tier &lt;= config.tiers; tier++) {
+      const id = occupancy.get(slotKey({ ...p, tier }));
+      if (id &amp;&amp; id !== box.id) found.add(id);
+    }
+  }
+  return [...found];
+}
+</code></pre>
+<p>ç¹å°ä¸ä¸ªç®±å­ï¼å³ä¾§å¯ä»¥ç´æ¥æ¾ç¤ºä¸æ¹é®æ¡ç®±å·ãè¿éä¸èªå¨çæåè£å¨ä½ï¼åæâè½ä¸è½åâåâä¸ºä»ä¹ä¸è½åâè®²æ¸æ¥ï¼æä½äººåææä¸ä¸æ­¥å¯éã</p>
+<p><img alt="ä¸å±é®æ¡ä¸æç®±æ£æ¥" data-src="https://img2024.cnblogs.com/blog/800616/202611/800616-20261114150300089-1056309822.png" class="lazyload"></p>
+<h2>ä¸ãç§»å¨ååé¢è§ï¼å«ä¸æå°±æ¹æ­£å¼æ°æ®</h2>
+<p>é¢è§ä½¿ç¨æ°æ°ç»ï¼åå§å¿«ç§ä¿æä¸åãè¦æ£æ¥èµ·ç¹æ¯å¦è¢«åä½ï¼ä¹è¦æ£æ¥ç§»å¨ä¹åå¨åºè¿ææ²¡ææ¬ç©ºç®±ãä¸è½åªæ£æ¥ç®æ ä½ç½®ï¼å¿äºèªå·±ä»ä¸å±æ½èµ°ä¸ä¸ªç®±å­ã</p>
+<pre><code class="language-javascript">function previewMove(snapshot, id, target, config) {
+  const box = snapshot.boxes.find(item =&gt; item.id === id);
+  if (!box) return { ok: false, errors: ['ç®±å·ä¸å­å¨'] };
+  const before = buildOccupancy(snapshot.boxes, config);
+  if (before.errors.length) return { ok: false, errors: before.errors };
+  const above = blockers(box, before.cells, config);
+  if (above.length) return { ok: false, errors: [`ä¸æ¹é®æ¡ï¼${above.join('ã')}`] };
+  const nextBox = { ...box, area: target.area, bay: target.bay,
+    row: target.row, tier: target.tier };
+  const nextBoxes = snapshot.boxes.map(item =&gt; item.id === id ? nextBox : item);
+  const after = buildOccupancy(nextBoxes, config);
+  if (after.errors.length) return { ok: false, errors: after.errors };
+  return { ok: true, expectedVersion: snapshot.version,
+    id, from: { area: box.area, bay: box.bay, row: box.row, tier: box.tier },
+    to: { ...target }, preview: nextBox };
+}
+
+async function submitMove(plan, transport) {
+  if (!plan.ok) throw new Error('é¢è§æªéè¿');
+  const result = await transport({
+    commandId: crypto.randomUUID(), boxId: plan.id,
+    expectedVersion: plan.expectedVersion, target: plan.to
+  });
+  if (result.status === 'conflict') {
+    return { ok: false, refresh: true, message: 'å åºçæ¬å·²ååï¼è¯·éæ°é¢è§' };
+  }
+  if (result.status !== 'accepted') {
+    return { ok: false, refresh: false, message: result.reason ?? 'ç§»å¨æªæ¥å' };
+  }
+  return { ok: true, taskId: result.taskId, state: 'å·²åçï¼ç­å¾ä½ä¸ç»æ' };
+}
+</code></pre>
+<p>æå¡ç«¯éè¦åå­æ£æ¥çæ¬ãå ç¨ä¸ä¸å¡éå¶ï¼å¹¶ä»¥ <code>commandId</code> å¹ç­å¤çãæ¥å£åçåªè¡¨ç¤ºå½¢æä»»å¡ï¼ç®±å­å®éä½ç½®ä»ä»¥å®æäºä»¶ä¸ºåï¼çé¢å¯ä»¥æ¾ç¤ºåéæé¢è§ï¼ä¸è½æåæå®å½æå·²ç»æ¬å®ã</p>
+<p><img alt="40 è±å°ºç®±çè·¨ä½å ç¨" data-src="https://img2024.cnblogs.com/blog/800616/202611/800616-20261114150308298-2111296217.png" class="lazyload"></p>
+<h2>åãç®±å­å¤äºï¼æ¾åä»ç¶è¦è¿åç®±å·</h2>
+<p>åç®±åå¯ç¨ <code>InstancedMesh</code> åå°ç»å¶è°ç¨ãä¸é¢åå«å»ºç« 20ã40 è±å°ºä¸¤ç»ï¼ç®±ä½å ä½ä»¥èªèº«ä¸­å¿ä¸ºåç¹ãå®ä¾ç´¢å¼åªå¨å½åæ¹æ¬¡ææï¼å·æ°åéæ°å»ºç«æ å°ï¼ä¸æ¿æ§ <code>instanceId</code> å½é¿æä¸å¡ç¼å·ã</p>
+<pre><code class="language-javascript">function buildContainerInstances(boxes, config, material) {
+  const groups = [];
+  for (const feet of [20, 40]) {
+    const rows = boxes.filter(box =&gt; box.feet === feet);
+    if (!rows.length) continue;
+    const geometry = new THREE.BoxGeometry(feet === 40 ? 12.192 : 6.058, 2.591, 2.438);
+    const mesh = new THREE.InstancedMesh(geometry, material.clone(), rows.length);
+    const matrix = new THREE.Matrix4();
+    const ids = [];
+    rows.forEach((box, index) =&gt; {
+      const { position } = boxTransform(box, config);
+      matrix.makeTranslation(position.x, position.y, position.z);
+      mesh.setMatrixAt(index, matrix);
+      mesh.setColorAt(index, new THREE.Color(box.color ?? '#537d98'));
+      ids.push(box.id);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    mesh.userData.containerIds = ids;
+    groups.push(mesh);
+  }
+  return {
+    meshes: groups,
+    resolve(hit) {
+      if (!Number.isInteger(hit?.instanceId)) return null;
+      return hit.object.userData.containerIds?.[hit.instanceId] ?? null;
+    },
+    dispose() {
+      groups.forEach(mesh =&gt; {
+        mesh.removeFromParent(); mesh.dispose();
+        mesh.geometry.dispose(); mesh.material.dispose();
+      });
+    }
+  };
+}
+</code></pre>
+<p>ä»£ç éçç®±ä½ç¨äºè¯´æå®ä¾ç©éµï¼é¡¹ç®æ¨¡åå¯ä»¥æ¢æå¸¦é¨æ¿åè§ä»¶çåç±»å±äº«å ä½ã20 è±å°ºä¸ 40 è±å°ºä¸è¦åªé æ¨ªåç¼©æ¾å±ç¨å¸¦å­çº¹çï¼é¨æ¿æ¯ä¾åç¼å·é½å®¹ææåã</p>
+<h2>äºãæé¢è§ç»æäº¤ç»ä¸ç»´ï¼ä¹äº¤ç»åè¡¨</h2>
+<p>ä¸é¢è¿ä¸ç»æ°æ®è½ç´æ¥æ£æ¥âè¢«åä½âåâç®æ éå âãC103 ä½äº C101 ä¸é¢ï¼å¯ä»¥ç§»å°ç¬¬äºæå°é¢ï¼C101 ææ¶ä¸è½æãå³ä¾§æ¾ç¤ºæ£æ¥çç±ï¼ä¸­é´åªé«äº®å¯¹åºç®±å·ï¼éè¯¯ä¸ç¨å¨é¨é é¢è²è¡¨è¾¾ã</p>
+<pre><code class="language-javascript">const snapshot = { version: 12, boxes: [
+  { id: 'C101', area: 'A', bay: 1, row: 1, tier: 1, feet: 20 },
+  { id: 'C103', area: 'A', bay: 1, row: 1, tier: 2, feet: 20 },
+  { id: 'C204', area: 'A', bay: 3, row: 2, tier: 1, feet: 40 }
+] };
+
+function inspectBox(snapshot, id) {
+  const { cells, errors } = buildOccupancy(snapshot.boxes, yard);
+  const box = snapshot.boxes.find(item =&gt; item.id === id);
+  if (!box) return { id, found: false, errors: ['æªæ¾å°ç®±å­'] };
+  return { id, found: true, address: slotKey(box),
+    occupied: occupiedCells(box).map(slotKey),
+    blockedBy: blockers(box, cells, yard), errors };
+}
+
+const inspection = inspectBox(snapshot, 'C103');
+const movePlan = previewMove(snapshot, 'C103',
+  { area: 'A', bay: 1, row: 2, tier: 1 }, yard);
+console.log(inspection, movePlan);
+</code></pre>
+<p><img alt="ç§»ç®±é¢è§ä¸çæ¬æ ¡éª" data-src="https://img2024.cnblogs.com/blog/800616/202611/800616-20261114150316763-1303133455.png" class="lazyload"></p>
+<p>è¿ç¯çéç¹å°±è¿å ä»¶ï¼ç®±å·ä¸è·å®ä¾åºå·æ··ç¨ï¼é¿ç®±å ä½å®æ´ï¼èµ·ç¹åç»ç¹ä¸èµ·æ ¡éªï¼åçç»æä¸ååä½ä¸å®æãæ°æ®å¤äºä»¥åï¼å¯ä»¥æç®±åºæåç´¢å¼ä¸å®ä¾ç»ï¼å«æ¯æ¥ä¸æ¡æ¶æ¯å°±ææ´ä¸ªæ¸¯å£æäºéå»ºã</p>
+<p>ä¸ä¸ç¯è®©éå¡è¿åºãç®±å­æäºå°åï¼è½¦ä¹å¾ç¥éå»åªå¿ãèµ°åªæ¡è·¯ï¼ä»¥ååé¢é£è¾è½¦è¿æ²¡åºæ¥çæ¶åï¼èªå·±åºè¯¥å¨åªå¿ç­ã</p>
+<p><img alt="" width="338" height="350" data-src="https://img2018.cnblogs.com/blog/800616/201903/800616-20190306111130020-1677299606.png" class="lazyload"></p>
+
 </div>
 <div class="clear"></div>
 
             </div>
             <div class="postDesc">posted @ 
-<span id="post-date" data-last-update-days="0.2652777777777778" data-date-updated="2026-12-16 17:30">2026-12-16 11:08</span>&nbsp;
-<a href="https://www.cnblogs.com/jilodream">çè¥ä¼_æ©èµè§£è±</a>&nbsp;
-éè¯»(<span id="post_view_count">114</span>)&nbsp;
+<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 23:12">2026-12-16 23:11</span>&nbsp;
+<a href="https://www.cnblogs.com/yeyunfei">é­æ­èæ¡¥666</a>&nbsp;
+éè¯»(<span id="post_view_count">25</span>)&nbsp;
 è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
-<a href="javascript:void(0)" onclick="AddToWz(23987890);return false;">æ¶è</a>&nbsp;
-<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fjilodream%2Fp%2F23987890&amp;targetId=23987890&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
+<a href="javascript:void(0)" onclick="AddToWz(23665170);return false;">æ¶è</a>&nbsp;
+<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fyeyunfei%2Fp%2F23665170%2Fthreejs-webgl-3d-container-yard-slots&amp;targetId=23665170&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
 </div>
          ]]>
     </description>
     </item>
 <item>
-    <title><![CDATA[ å¼ºï¼GitHub 7.2ä¸ star å¼æºç¥å¨ï¼ä¸è¡å½ä»¤è®©ææè½¯ä»¶é½è½è¢«AIæ¥ç®¡ï¼ ]]></title>
-    <link>https://www.cnblogs.com/jinjiangongzuoshi/p/23987150</link>
-    <guid>cbfb127935121c838a9101bb2f7cca4a</guid>
+    <title><![CDATA[ Vibe Coding with Power BI ]]></title>
+    <link>https://www.cnblogs.com/aspnetx/p/23994622</link>
+    <guid>ff8ed839109088722713d33ea71cced9</guid>
     <description>
     <![CDATA[ 
-            <h1 class="postTitle">
-                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/jinjiangongzuoshi/p/23987150" title="åå¸äº 2026-12-16 10:22">
+        <h1>
+            <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/aspnetx/p/23994622" title="åå¸äº 2026-12-16 22:31">
     
 
-    <span role="heading" aria-level="2">å¼ºï¼GitHub 7.2ä¸ star å¼æºç¥å¨ï¼ä¸è¡å½ä»¤è®©ææè½¯ä»¶é½è½è¢«AIæ¥ç®¡ï¼</span>
+    <span role="heading" aria-level="2">Vibe Coding with Power BI</span>
     
 
 </a>
 
-            </h1>
-            <div class="clear"></div>
-            <div class="postBody">
-                <div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
-<p>å¤§å®¶å¥½ï¼ææ¯çå¸ã</p>
-<p>ä»å¤©ç»å¤§å®¶åäº«ä¸ä¸ª<strong>è®© AI Agent ç´æ¥ææ§è½¯ä»¶</strong>çå¼æºé¡¹ç®ï¼<code>CLI-Anything</code>ãå®å¹²çäºå¾ç®åï¼ä¸å¥è¯æ¦æ¬ï¼<strong>æ BlenderãGIMPãLibreOffice è¿äºæ®éè½¯ä»¶ï¼åæ AI è½ç´æ¥è°ç¨çå½ä»¤è¡å·¥å·ã</strong></p>
-<p>æ¯å¦ï¼ä½ è· Claude Code è¯´ãæè¿æ¹äº§åå¾å¨é¨è½¬æé»ç½é£æ ¼ããè£å¥½å®å®¶åå¥½ç GIMP CLI ä¹åï¼Agent ä¸å¼ GIMP ççé¢ï¼ä¸ç¹ä¸æ¬¡é¼ æ ï¼å¨ç»ç«¯éæ²å æ¡ <code>cli-anything-gimp</code> çå­å½ä»¤ï¼GIMP å¨åå°æå¾å¤çå®ï¼Agent æç»æå¸¦åæ¥ç»ä½ ã</p>
-<p><img src="https://image.kjdaohang.com/img/20261207155822194.png" alt="" loading="lazy"></p>
-<p>è¿ä¸ªé¡¹ç®ï¼å¦æä½ ç¬¬ä¸æ¬¡å¬è¯´ï¼å°±æä¸åè®°ä½å ä¸ªå³é®ä¿¡æ¯å§ï¼</p>
+        </h1>
+        <div class="postbody">
+                <div id="cnblogs_post_description" style="display: none">
+        
+        é¿ä¹ä»¥æ¥ï¼ Power BI å¤§æ¦æ¯æé¾è¢« AI çæ­£"ä»£å³"ç BI å·¥å·ãä¸»è¦æ¯å ä¸ºPower BI ç `.pbix` é¿ææ¯ä¸ä¸ªäºè¿å¶é»çââæ¨¡åãé¡µé¢ãæ¯ä¸ªè§è§çå±æ§å¨é¨åºååå¨éé¢ï¼æ¢ä¸è½ diffï¼ä¹ä¸è½è¢«ç¨åºçæï¼æä»¥ä½ æ³vibe codingï¼éè¦ç»å¾å¤§çå¼¯å­ã
+
+ä»2026å¹´9æä¹åï¼PBIPï¼Power BI Projectï¼ç»äºGAäº,è½ç¶æ¢äºä¸äºï¼ä½ç»äºè¿æ¯æå®ç»ç¼æ¥äºã
+
+è¿ç¯æç« è®°å½ä¸æ¬¡å®æ´å®éªï¼æ Power BIäº¤ç»æºè½ä½ï¼ç¨ Vibe Coding çæ¹å¼ä»é¶æ­åºä¸ä¸ªéå®çæ¿ã
+    </div>
+<div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
+<h1 id="vibe-coding-with-power-bi">Vibe Coding with Power BI</h1>
+<p>é¿ä¹ä»¥æ¥ï¼ Power BI å¤§æ¦æ¯æé¾è¢« AI çæ­£"ä»£å³"ç BI å·¥å·ãä¸»è¦æ¯å ä¸ºPower BI ç <code>.pbix</code> é¿ææ¯ä¸ä¸ªäºè¿å¶é»çââæ¨¡åãé¡µé¢ãæ¯ä¸ªè§è§çå±æ§å¨é¨åºååå¨éé¢ï¼æ¢ä¸è½ diffï¼ä¹ä¸è½è¢«ç¨åºçæï¼æä»¥ä½ æ³vibe codingï¼éè¦ç»å¾å¤§çå¼¯å­ã</p>
+<p>ä»2026å¹´9æä¹åï¼PBIPï¼Power BI Projectï¼ç»äºGAäº,è½ç¶æ¢äºä¸äºï¼ä½ç»äºè¿æ¯æå®ç»ç¼æ¥äºã</p>
+<p>è¿ç¯æç« è®°å½ä¸æ¬¡å®æ´å®éªï¼æ Power BIäº¤ç»æºè½ä½ï¼ç¨ Vibe Coding çæ¹å¼ä»é¶æ­åºä¸ä¸ªéå®çæ¿ã</p>
+<h2 id="ä¸åçç»æ">ä¸ãåçç»æ</h2>
+<p>éä¾¿æå¼ä¸ä¸ªæºè½ä½å·¥å·ï¼æè¿éç¨çæ¯Traeï¼æå¼å·²ç»åå»ºçpbipé¡¹ç®ï¼åæä¾ä¸ä¸ªæç¤ºè¯ï¼</p>
+<blockquote>
+<p>æ ¹æ®power biéæå¯¼å¥çæ°æ®æ¨¡åï¼å¸®æåå»ºä¸ä¸ªsales dashboardãè¦åå«æ°æ®å¡çï¼æçº¿å¾ï¼é¥¼å¾ãä»¥åç­éå¨è¥å¹²ã</p>
+</blockquote>
+<p>äºæ¯èªå¨çæäºä»¥ä¸åå®¹ï¼</p>
 <ul>
-<li>é¡¹ç®åå«ï¼<code>CLI-Anything</code>ï¼2026 å¹´ 3 æ 8 å·ï¼ç±é¦æ¸¯å¤§å­¦æ°æ®æºè½å®éªå®¤å¨ GitHub ä¸å¼æºçãè¿ä¸ªå®éªå®¤ä½ å¯è½æ²¡å¬è¿åå­ï¼ä½å®åçä¸è¥¿ä½ å¤§æ¦çç¨è¿æè§è¿ï¼4.1 ä¸æç LightRAG å°±æ¯ä»ä»¬åºçãå°æåç¨¿è¿å¤©åæ»¡ 9 ä¸ªæï¼ææ æ°å·²ç»å²å° 7.2 ä¸ï¼å¹³åä¸æ¥ä¸å¤© 260 é¢å¾ä¸ï¼è¿å å¤©å®åæä¸äº GitHub è¶å¿æ¦ã</li>
-<li>é¡¹ç®æ¯ç¨Python åçï¼Apache-2.0 åè®®ï¼ææ°çæ¬ v0.4.0 æ¯ 6 æ 25 å·åçï¼ä»åºè¿å¨é«é¢æ´æ°ï¼æè¿ä¸æ¬¡æäº¤æ¯ 11 æ 20 å·ã</li>
-<li>å®ç±ä¸¤é¨åç»æï¼ä¸ä¸ª CLI çæå¨ï¼å ä¸ä¸ªç°æè½¯ä»¶åºãä»åºæ³¨åè¡¨éç¤¾åºåå¥½çè½¯ä»¶ CLI æ 79 æ¬¾ï¼å¬å±æ³¨åè¡¨éè¿æç 24 æ¬¾ï¼å èµ·æ¥ 100 åºå¤´ï¼BlenderãGIMPãOBS StudioãLibreOfficeãZoomãObsidian å¨å¨éé¢ã</li>
-<li>ç» Agent æ¥ä¸å®ä¸æ¡å½ä»¤ï¼è£ä¸ä¸ªè½¯ä»¶ç CLI ä¹æ¯ä¸æ¡å½ä»¤ï¼åé¢ç»è¯´ã</li>
+<li><strong>4 ä¸ªæ°æ®å¡ç</strong>ï¼éå®æ»é¢ãè®¢åæ°ãæ¯å©é¢ãæ¯å©ç</li>
+<li><strong>2 ä¸ªæçº¿å¾</strong>ï¼éå®é¢è¶å¿ãæ¯å©é¢è¶å¿ï¼æè®¢åæ¥æï¼</li>
+<li><strong>2 ä¸ªé¥¼å¾</strong>ï¼äº§åç±»å«éå®å æ¯ãéå®åºåéå®å æ¯</li>
+<li><strong>4 ä¸ªç­éå¨</strong>ï¼è®¢åæ¥æãäº§åç±»å«ãéå®å½å®¶ãä¿éç±»å</li>
+<li><strong>1 ä¸ªæ é¢ææ¬æ¡</strong></li>
+<li><strong>3 ä¸ªæ°å¢ DAX åº¦éå¼</strong>ï¼è®¢åæ°ãæ¯å©é¢ãæ¯å©ç</li>
+<li><strong>13 / 13</strong> ä¸ª <code>visual.json</code> éè¿å¾®è½¯å®æ¹ Schema æ ¡éª</li>
 </ul>
-<h2 id="å¸¸è§ai-agentæä½è½¯ä»¶çç­æ¿">å¸¸è§AI Agentæä½è½¯ä»¶çç­æ¿</h2>
-<p><strong>ç¼ä¸ è®©AI ç´æ¥æ¥ç®¡è½¯ä»¶çä¸»æµæ¹æ¡ï¼æ¯è®© Agent çå±å¹ãç¹é¼ æ ã</strong></p>
-<p>æµç¨æ¯è¿æ ·çï¼æªä¸å¼ å±å¹å¾ï¼æ¨¡åè®¤åºæé®å¨åªï¼æªè¿å»ï¼æ¨¡æç¹å»ï¼åæªä¸å¼ å¾ç¡®è®¤ç»æãComputer Useãåç±» GUI Agent èµ°çé½æ¯è¿æ¡è·¯ï¼ç®åçä¸äºæä½ï¼ææç¡®å®å¯ä»¥ã</p>
-<p>ä½è¥çäº¤ç»å® BlenderãOBS Studio è¿ç±»ä¸ä¸è½¯ä»¶ï¼éº»ç¦å°±æ¥äºã</p>
-<p>ä¸ä¸è½¯ä»¶çé¢ä¸å ç¾ä¸ªæé®ãèåå¥çèåï¼Agent é æªå¾è®¤è·¯ï¼æ¯ç¹ä¸ä¸é½è¦è¿ä¸éæ¨¡åï¼ä¸ä¸ªæµç¨èµ°ä¸æ¥åæ¢åè´µã</p>
-<p>è½¯ä»¶ä¸åçº§çé¢ä¸æ¹çï¼ä¹åæ¾å°çæé®ä½ç½®å¨é¨ä½åºãèåç¹éä¸å±ï¼æèåè·¯å¼¹ä¸ªå¯¹è¯æ¡ï¼åé¢è·è¿çæ­¥éª¤å°±ç½è´¹äºã</p>
-<p>é£å°±ç­å®æ¹å¼æ¾ APIãä½å¤§å¤æ°æ¡é¢è½¯ä»¶åæ ¹æ²¡æ APIï¼æ API çä¹åªå¼æ¾ä¸å°é¨ååè½ã</p>
-<p>å æ­¤ï¼<strong>Agent è½ç¶åä»£ç ãè·æµç¨ãæ¥èµææ ·æ ·é½è¡ï¼ä½å¡å°±å¡å¨å¸¸è§è½¯ä»¶éæ²¡æç»å®çä¸ä¸ªä¸ç¹çé¢çå¥å£ã</strong></p>
-<h2 id="cli-anything-åæ¯æä¹ææ§è½¯ä»¶ç">CLI-Anything åæ¯æä¹ææ§è½¯ä»¶ç</h2>
-<p><strong>å®çè§£æ³ï¼æ¯ç»æ¯ä¸ªè½¯ä»¶é ä¸ä¸ªå½ä»¤è¡å¥å£ï¼è®© Agent ç´æ¥è°ç¨è½¯ä»¶åé¨çåè½ã</strong></p>
-<p>å¾å½¢çé¢åªæ¯è½¯ä»¶å¤é¢çä¸å±å£³ï¼å£³åºä¸ææ¯çæ­£å¹²æ´»çé¨ä»¶ãäººç¹æé®ï¼æ¬è´¨æ¯éçè¿å±å£³ï¼å»è§¦åéé¢çåè½ã</p>
-<p>CLI-Anything åçäºï¼æ¯ç´æ¥åæè½¯ä»¶çæºç ååºå±æ¥å£ï¼æéé¢çåè½åæä¸æ¡æ¡å½ä»¤ãAgent æ² <code>cli-anything-gimp</code> çå­å½ä»¤ï¼ç­äºç´æ¥è° GIMP åé¨çå¤çå½æ°ï¼ä¸­é´æ²¡ææªå¾ï¼æ²¡æåæ ï¼ä¹æ²¡æç¹å»ã</p>
-<p><img src="https://image.kjdaohang.com/img/20261208093100783.webp" alt="" loading="lazy"></p>
-<p>Agent å¹²èµ·æ´»æ¥ä¹é¡ºæã<code>--help</code> ä¸æ²ï¼æ¯ä¸ªå½ä»¤è½å¹²ä»ä¹èªå·±è¯´æç½ãè¾åºæ¯ç»æåç <code>JSON</code>ï¼æ¿æ¥å°±è½æ¥çå¤çãåä¸æ¡å½ä»¤è·å¤å°éç»æä¸è´ï¼è¿å¸¦ä¼è¯ç®¡çï¼åéäºè½æ¤ééåã</p>
-<p><strong>å½ç¶ï¼è¿å¥å®ç°ä¹æå®çè½¯èã</strong></p>
-<p>åææ¯è½¯ä»¶å¾æä¸è¥¿å¯åæãå¼æºè½¯ä»¶ä¸¢æºç å°±è¡ï¼é­æºè½¯ä»¶è¦å®æ¹å¼æ¾è¿æ¥å£æ SDK ææçåï¼æ³¨åè¡¨éç ArcGIS Pro æ¯åä¸è½¯ä»¶ï¼ç¤¾åºèµ°çå°±æ¯å®æ¹ SDK è¿æ¡è·¯ãè³äºæ¢æ²¡ææºç ãä¹ä¸å¼æ¾ä»»ä½æ¥å£çè½¯ä»¶ï¼è¿æ¡è·¯ææ¶èµ°ä¸éã</p>
-<h2 id="ç°æç-cli-å·²ç»æ-100-å¤æ¬¾">ç°æç CLI å·²ç»æ 100 å¤æ¬¾</h2>
-<p>è£ä¸ª <code>cli-hub</code>ï¼è½¯ä»¶åºéç°æç CLI ä¸æ¡å½ä»¤å°±è½è£ä¸ã</p>
-<p>åæåªä½è¿ä¸æ¡£ï¼Blender å»ºæ¨¡æ¸²æï¼GIMP ä¿®å¾ï¼Krita ç»ç»ï¼Audacity å¤çé³é¢ï¼KdenliveãShotcut åªè§é¢ï¼OBS Studio ç®¡å½å¶ç´æ­ã</p>
-<p>åå¬åç¥è¯ç®¡çè¿ä¸æ¡£ï¼LibreOffice å¨å®¶æ¡¶ï¼ObsidianãJoplin ç¬è®°ï¼Zotero ç®¡æç®ï¼Calibre ç®¡çµå­ä¹¦ã</p>
-<p>å¼åååºå»ºè¿ä¸æ¡£ï¼iTerm2 ç»ç«¯ï¼n8n å·¥ä½æµï¼WireMock åæå¡ï¼QGIS å°å¾ï¼AdGuardHome å»å¹¿åã</p>
-<p>åå¾å¤§äºè¯´ï¼Zoom ä¼è®®ï¼ComfyUIãOllama è¿ç±»æ¬å° AI å·¥å·ï¼çè³æ¸¸æï¼Slay the Spire II æäººç»å®åäº CLIï¼Agent è½èªå·±æçéå³ã</p>
-<p>æ¯ä¸ªè½¯ä»¶å¯¹åºä¸ä¸ªç¬ç«ç pip åï¼åå­ç»ä¸å« <code>cli-anything-è½¯ä»¶å</code>ã</p>
-<h2 id="åçå ä¸ªçè·åºæ¥ç-demo">åçå ä¸ªçè·åºæ¥ç demo</h2>
-<p>å®æ¹ README æççæ°å­æ¯ 2,461 ä¸ªæµè¯å¨é¨éè¿ï¼1,732 ä¸ªååæµè¯ï¼579 ä¸ªç«¯å°ç«¯ï¼å¤å  19 ä¸ª Node.js çï¼è¦ç 18 ä¸ªä¸ä¸åºç¨ãè¿æ¯å®æ¹èªå·±æ¥çå£å¾ï¼æµè¯ä»£ç é½å¨ä»åºéï¼æ³æ ¸å¯¹çèªå·±ç¿»ã</p>
-<p>demo æ¯æ°å­ç´è§ã</p>
-<p>FreeCAD é£ä¸ªï¼Agent ç¨å½ä»¤è¡ä¸çº§ä¸çº§æ­åºä¸å°å¥½å¥å·é£æ ¼çç«æè½¦ï¼æ¯æ­ä¸æ­¥æ¨ä¸çé¢è§ï¼å¨ç¨æ²¡å¼å»ºæ¨¡çé¢ã</p>
-<p><img src="https://image.kjdaohang.com/img/20261208094438161.webp" alt="" loading="lazy"></p>
-<p>Blender é£ä¸ªï¼Agent ä¸å±å±é¿åºä¸å°è½¨éä¸­ç»§æ äººæºçç¡¬è¡¨é¢æ¨¡åï¼æ¯ä¸ªé¶æ®µæ¨æ¸²æåï¼æåæ´æºè½¬å°å±ç¤ºã</p>
-<p><img src="https://image.kjdaohang.com/img/20261208094458328.webp" alt="" loading="lazy"></p>
-<p>æè½è¯´æå·¥ä½æ¹å¼çæ¯ draw.io è¿ä¸ªãå·¦è¾¹æ¯ Claude Code çç»ç«¯ï¼Agent å¨é£å¤´ <code>which</code>ã<code>--help</code>ãæ²å­å½ä»¤ï¼å³è¾¹æ¯ draw.io çç»å¸ï¼ä¸å¼  HTTPS æ¡æå¨æµç¨æ¶åºå¾èªå·±é¿åºæ¥ï¼TCP ä¸æ¬¡æ¡æãTLS ååãåæ¬¡æ¥æå¨ç»ä¸ï¼å®æ¹æ çæ¶é´æ¯ 4 åéã</p>
-<p><img src="https://image.kjdaohang.com/img/20261207155845564.gif" alt="" loading="lazy"></p>
-<p>é²æä¸ç¹çä¹æãSlay the Spire II ç CLI è£ä¸ä¹åï¼Agent èªå·±è¯»çå±ãéå¡ãæè·¯çº¿ï¼ä¸å±æå®äººççå°±è¡ã</p>
-<p><img src="https://image.kjdaohang.com/img/20261207155923324.gif" alt="" loading="lazy"></p>
-<h2 id="ä¸å¥-cli-æ¯æä¹é åºæ¥ç">ä¸å¥ CLI æ¯æä¹é åºæ¥ç</h2>
-<p>è½¯ä»¶åºéæ²¡æä½ è¦çè½¯ä»¶ï¼ä¹è½èªå·±é ã</p>
-<p>æè½¯ä»¶è·¯å¾æèä»£ç ä»åºä¸¢ç» <code>/cli-anything</code>ï¼åé¢çäºå¨èªå¨ã</p>
-<p><img src="https://image.kjdaohang.com/img/20261207155931828.png" alt="" loading="lazy"></p>
-<p>æµæ°´çº¿ä¸å± 7 ä¸ªé¶æ®µãä»£ç åæï¼CLI è®¾è®¡ï¼å®ç°ï¼æµè¯è§åï¼æµè¯å®ç°ï¼ææ¡£çæï¼æååä¸ PyPIï¼è£å®ç´æ¥è¿ PATHã</p>
-<p>å³é®å¨å®è°çæ¯çè½¯ä»¶ãLibreOffice åºçæ¯ç PDFï¼Blender æ¸²çæ¯ç 3D åºæ¯ï¼Audacity å¤çé³é¢èµ°çæ¯ soxï¼å®æ¹ç®¡è¿å«é¶ç©å·å®ç°ã</p>
-<p>æ¯ä¸ª CLI çææ¶èªå¸¦ä¸ä»½ <code>SKILL.md</code>ï¼å½ä»¤æä¹åç»ãå¸¸è§æµç¨æä¹è·ã<code>JSON</code> è¾åºæä¹è¯»ï¼å¨åå¨éé¢ï¼Agent æ¿å°å·¥å·å°±ç¥éæä¹ç¨ãFreeCAD ä¸å¥ CLI å°±æ 258 ä¸ªå½ä»¤ï¼å 17 ç»ï¼å¨é è¿ä»½æä»¶åç» Agentã</p>
-<h2 id="æä¹è£æä¹ç¨">æä¹è£ãæä¹ç¨ï¼</h2>
-<p>åè¯´ç¯å¢ãæºå¨ä¸è¦æ Python 3.10 å¾ä¸ï¼CLI æ¯é¥æ§å¨ï¼GIMPãBlender è¿äºè½¯ä»¶æ¬ä½ä¹å¾è£å¨ä½ çµèä¸ã</p>
-<p><strong>å®è£å½ä»¤ï¼</strong></p>
-<pre><code class="language-bash">pip install cli-anything-hub
-</code></pre>
-<p>è£å®è¿ä¸ä¸ªå°±æ¯åç®¡çå¨ï¼<code>list</code> æµè§ã<code>search</code> æç´¢ã<code>info</code> çè¯¦æã<code>install</code> è£ã<code>update</code> åçº§ã<code>uninstall</code> å¸ã<code>launch</code> ç´æ¥è·ã</p>
-<pre><code class="language-bash">cli-hub install gimp
-cli-hub launch gimp
-</code></pre>
-<p><strong>ç» Agent è£ï¼ä¸æ¡å½ä»¤ã</strong></p>
-<pre><code class="language-bash">npx skills add HKUDS/CLI-Anything --skill cli-hub-meta-skill -g -y
-</code></pre>
-<p>Claude CodeãCursorãCodexãOpenClaw è¿äº Agent é½è½æ¥ãè£å®æ´¾æ´»å°±ç¨ä¸é¢è¿ä¸ªå¥å¼ã</p>
-<pre><code class="language-text">Find appropriate CLI software in CLI-Hub and complete the task: ...
-</code></pre>
-<p>Agent èªå·±å»è½¯ä»¶åºæå·¥å·ãè£ãè¯»ç¨æ³ï¼ç¶åææ´»å¹²å®ã</p>
-<p>å ä¸ªå®¹æç¿»è½¦çå°æ¹ï¼</p>
+<p><img src="https://img2024.cnblogs.com/blog/8622/202612/8622-20261216222659408-230381199.png" alt="img" loading="lazy"></p>
+<p><em>å¾ 1ï¼æ <code>visual.json</code> åæ  1:1 è¿åçé¡µé¢ï¼1920Ã1080ï¼ãæ°å¼ç±åæºåºèåå¾å°ï¼éå®æ»é¢ Â¥29,358,677.22ãè®¢å 27,659ãæ¯å©ç 41.1%ï¼è¶å¿æ«ç«¯ 2014-01 ä¸ºä¸å®æ´æä»½</em></p>
+<p>è¿éä¸ºäºæ¼ç¤ºæä»¥ææ²¡æä½¿ç¨è¿äºå¤æçæç¤ºè¯ãå¦ï¼æå¨Traeéä½¿ç¨çæ¨¡åæ¯Deepseek V4.1 flashãèæ¶ä¸åéå®æã</p>
+<h2 id="äºä¸ºå¥ä»¥åçpower-biæ³vibe-codingè´¹å²">äºãä¸ºå¥ä»¥åçPower BIæ³vibe codingè´¹å²</h2>
+<p>ä¼ ç»ç <code>.pbix</code> æä»¶æ¯ä¸ä¸ªå®¹å¨ï¼æ¨¡åå®ä¹ãé¡µé¢å¸å±ãè§è§å±æ§çåºååç»æå¨å¨éé¢ãè¿å¸¦æ¥ä¸ä¸ªç´æ¥åæï¼</p>
 <ol>
-<li><strong>CLI è£äºï¼è½¯ä»¶æ¬ä½æ²¡è£ã</strong> å½ä»¤æäºï¼çå¹²æ´»çç¨åºä¸å¨æºå¨ä¸ï¼è·ä¸èµ·æ¥ã</li>
-<li><strong>Python çæ¬ä½äº 3.10ï¼hub è£ä¸ä¸ã</strong></li>
-<li><strong>å <code>cli-hub info</code> çæµè¯æ°åæ</strong>ï¼ç¤¾åºè´¡ç®ç CLI å®æåº¦æå·®å¼ï¼å³é®æ´»èªå·±å¾åéªä¸éã</li>
+<li><strong>ä¸è½ diff</strong>ãæ¹äºä¸ä¸ªå¾çå­å·ï¼æ´ä¸ªæä»¶é½åäºï¼ä»£ç è¯å®¡æ ä»ä¸æã</li>
+<li><strong>ä¸è½çæ</strong>ãæ²¡æä»»ä½ç¨³å®çææ¬å¥çº¦ï¼è®©ç¨åºå»"å"ä¸ä¸ªè§è§å¯¹è±¡ã</li>
+<li><strong>ä¸è½æ¹é</strong>ã10 ä¸ªå¡çå°±è¦éå¤ 10 æ¬¡ææ½ã10 æ¬¡è°æ ¼å¼ã</li>
 </ol>
-<p>ä¸è¿°ä¸¤æ¡è·¯çº¿ï¼è·éä¸æ¡å°±è½ä¸æã</p>
-<h2 id="æµè¯åå­¦è½æ¿å®å¹²ä»ä¹">æµè¯åå­¦è½æ¿å®å¹²ä»ä¹</h2>
-<p>å ä¸ªå·²ç»è½è½å°çç©æ³ï¼</p>
+<p>æä»¥è¿å» AI å¨ Power BI éåªè½å½"é¡¾é®"ï¼ç»ä½ ä¸æ®µ DAXï¼åè¯ä½ ç¹åªä¸ªæé®ãå¨åªä¸ªçªæ ¼ãå®è½è§£éï¼ä½ä¸è½äº¤ä»ãæèéè¿è§è§æ¨¡åï¼ä½é£æ ·æçå¾ä½ã</p>
+<h2 id="ä¸pbip-ææ¥è¡¨åæäºå·¥ç¨æä»¶">ä¸ãPBIP ææ¥è¡¨åæäºå·¥ç¨æä»¶</h2>
+<p>PBIP æ¯ä¸å¥ææ¬åçé¡¹ç®æ ¼å¼ï¼æåæ¥å¡è¿ä¸ä¸ªæä»¶çä¸è¥¿ææç®å½æ ï¼</p>
+<table>
+<thead>
+<tr>
+<th>å±</th>
+<th>ä½ç½®</th>
+<th>æ ¼å¼</th>
+<th>åå®¹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>é¡¹ç®å¥å£</td>
+<td><code>ptest.pbip</code></td>
+<td>JSON</td>
+<td>æåæ¥è¡¨ä¸è¯­ä¹æ¨¡å</td>
+</tr>
+<tr>
+<td>è¯­ä¹æ¨¡å</td>
+<td><code>ptest.SemanticModel/</code></td>
+<td>TMDL</td>
+<td>è¡¨ãåãå³ç³»ãåº¦éå¼ãååºï¼M æ¥è¯¢ï¼ãæå</td>
+</tr>
+<tr>
+<td>æ¥è¡¨</td>
+<td><code>ptest.Report/</code></td>
+<td>PBIR JSON</td>
+<td>é¡µé¢ãè§è§å®¹å¨ãç­éå¨ãä¸»é¢</td>
+</tr>
+</tbody>
+</table>
+<p>å ä¸ªå³é®è®¾è®¡ï¼</p>
 <ul>
-<li>ä½ å¨åæ¥å£æµè¯ï¼<code>cli-anything-wiremock</code> ç®¡ mock æå¡ãå½æ¾ API æµéï¼Agent æ¿ä½ èµ·æå¡ãé stubã</li>
-<li>ä½ å¨å GUI èªå¨åï¼åç±»éæ±å¯ä»¥è®© Agent æ¹èµ°å½ä»¤è¡é¾è·¯ï¼ä¸æªå¾ãä¸æ¾åæ ï¼é¡µé¢æ¹çä¸å½±åå½ä»¤ã</li>
-<li>ä½ æåé¨å¹³å°æèªç å·¥å·æ³æ¥ Agentï¼ä¸ç¨ç­ææå¼å APIï¼æä»åºä¸¢ç» <code>/cli-anything</code> çæä¸å¥ï¼AI å©æå½å¤©å°±è½æä½å®ã</li>
-<li>ä½ å¨å AI åºç¨è¯æµï¼å®æ¹ README æäºè½¯ä»¶è½¬æ CLI ä¹åï¼ä»»å¡ãè¯æµå¨ãbenchmark é½è½ç¨ä»£ç åæåºæ¥ï¼åè¯æµçåå­¦å¯ä»¥ç¯ä¸ä¸è¿ä¸ªæ¹åã</li>
+<li><strong>ä¸ä¸ªè¡¨ = ä¸ä¸ª <code>.tmdl</code> æä»¶</strong>ï¼çº¯ææ¬ãç¼©è¿ææï¼å­æ®µç±»åãæ ¼å¼ä¸²ãæ±æ»æ¹å¼ãå³ç³»å¨é¨æ¾å¼ã</li>
+<li><strong>ä¸ä¸ªé¡µé¢ = ä¸ä¸ªæä»¶å¤¹</strong>ï¼<code>page.json</code> å®ä¹å°ºå¯¸ä¸æ¾ç¤ºæ¹å¼ï¼<strong>ä¸ä¸ªè§è§ = ä¸ä¸ªå­æä»¶å¤¹</strong>ï¼<code>visual.json</code> å®ä¹å¾è¡¨ç±»åãåæ ãå­æ®µç»å®åæ ¼å¼ã</li>
+<li>å¾®è½¯ä¸º PBIR åå¸äº<strong>å¬å¼ç JSON Schema</strong>ï¼æ¬æç¨å° <code>visualContainer/2.4.0</code>ï¼ï¼å¯ä»¥ç¦»çº¿åæºå¨æ ¡éªã</li>
+<li>å¤©ç¶éé Git / PR / CIï¼Fabric ç Git éæä¹å»ºç«å¨å®ä¹ä¸ã</li>
 </ul>
-<h2 id="æ³¼ç¹å·æ°´">æ³¼ç¹å·æ°´</h2>
-<p><strong>è¿å·¥å·ç» Agent çæ¯çæéï¼å¨çæ¯ä½ è½¯ä»¶éççæ°æ®ã</strong></p>
-<p><strong>ç¬¬ä¸ä¸ªåï¼å®æ¯çæ¹å¨</strong>ãBlender CLI æ¹çæ¯æ¨¡åæä»¶ï¼LibreOffice è½¬çæ¯ä½ çææ¡£ï¼Zoom ç CLI è½ä¸è½½ä¼è®®å½åï¼è¿äºé½æ¯è½å°çæä½ï¼Agent çè§£åä¸ç¹ï¼æä»¶å°±çå¨äºãæä»¥è®© AI æä½è½¯ä»¶ä¹ååå¤ä»½ï¼éè¦æ°æ®å«äº¤ç»å®èªä¸»åæ¥ã</p>
-<p><strong>ç¬¬äºä¸ªåï¼å¨è¦æ¬å°è·</strong>ãè½¯ä»¶æ¬ä½ãPython ç¯å¢ãæ¸²æç®¡çº¿é½å¨ä½ æºå¨ä¸ï¼è®© Agent é©±å¨ Blender æ¸²ä¸ªå¤æåºæ¯ï¼æ®éåå¬çµèæä¸å¤ªä½ã</p>
-<p><strong>ç¬¬ä¸ä¸ªåï¼é¡¹ç®è¿å¨å¿«è·æ</strong>ãv0.4.0 ä¹å 5 ä¸ªå¤ææ²¡åæ°çæ¬ï¼ä»åºæäº¤è¿å¤ï¼ä½ç¤¾åº CLI çè´¨éåå·®ï¼æ°è´¡ç®ç harness æçæµè¯è¿æ²¡è·æ»¡ï¼å³é®åå®¹å¾èªå·±åéªä¸éã</p>
-<h2 id="æåbbä¸¤å¥">æåBBä¸¤å¥</h2>
-<p>å¼ä¸å¼å¾è£ï¼åå³äºä½ æ¯å¤©çæ´»æå¤å°æ¯å¨è½¯ä»¶çé¢éç¹çãè¿ç±»æ´»è¶å¤ï¼ç¨å®è½å¸®ä½ çä¸çæ¶é´å°±è¶å¤ã</p>
-<p>è¿æ¬¾å·¥å·çéç¨åºæ¯ï¼æ¦æ¬èµ·æ¥å°±ä¸å¥è¯ï¼<strong>ä½ æéæä¸å æ¡é¢è½¯ä»¶ï¼å·¥ä½éå¤ãè§åæ¸æ¥ï¼æ³è®© AI Agent æ¿ä½ å¹²ï¼å¯èèï¼</strong></p>
-<p>ä½ä¸ç®¡ç¨ä¸ç¨ï¼è¿ä¸ªé¡¹ç®æè§å¾æä¸¤ä¸ªæè·¯å¯ä»¥åé´ï¼</p>
+<p><img src="https://img2024.cnblogs.com/blog/8622/202612/8622-20261216222724275-1337231208.png" alt="img" loading="lazy"></p>
+<p><em>å¾ 2ï¼PBIP é¡¹ç®ç»æã<code>visuals/</code> ä¸ç 13 ä¸ªå­æä»¶å¤¹å°±æ¯ 13 ä¸ªè§è§ï¼å³ä¾§æ¯é¡µé¢å®ä¹ <code>page.json</code></em></p>
+<h2 id="åä¸ºä»ä¹æäº-pbipai-åä½æå¯è¡">åãä¸ºä»ä¹æäº PBIPï¼AI åä½æ"å¯è¡"</h2>
+<p>è¿ä¸æ¯"æ ¼å¼åäºæä»¥ AI ä¼äº"ï¼èæ¯åä¸ªè½ååæ¶è¢«æå¼ã</p>
+<h3 id="1-å¯è¯»ai-è½åè¯»ææ¨¡ååå¨æç»å¾">1. å¯è¯»ï¼AI è½åè¯»ææ¨¡åï¼åå¨æç»å¾</h3>
+<p>çæè§è§çåææ¯ç¥éæåªäºå­æ®µãä»ä¹ç±»åãä»ä¹å³ç³»ãTMDL æè¿äºå¨é¨æå¼ï¼<code>SalesAmount</code> æ¯ decimal ä¸å¸¦è´§å¸æ ¼å¼ã<code>OrderQuantity</code> æ¯æ´æ°ã<code>EnglishProductCategoryName</code> æ¯å­ç¬¦ä¸²ã<code>OrderDate</code> æäºèªå¨æ¥æå±æ¬¡ç»æã</p>
+<p>æºè½ä½è¯»å®è¿äºï¼ç»æçº¿å¾æ¶å°±ä¼ç¨ <code>OrderDate</code> åç±»è½´ï¼èªå¨å¾å°å¹´/å­£/æ/æ¥çå±çº§ï¼ï¼èä¸æ¯æå­ç¬¦ä¸²åä¸¢è¿ Y è½´ã<strong>å®ä¸éè¦çã</strong></p>
+<p><img src="https://img2024.cnblogs.com/blog/8622/202612/8622-20261216222754976-702533656.png" alt="img" loading="lazy"></p>
+<p><em>å¾ 3ï¼æ¨¡åå³ææ¡£ãå­æ®µç±»åãæ ¼å¼ãæ±æ»æ¹å¼ãæ¥æå±æ¬¡å¨é¨å¨ææ¬é</em></p>
+<h3 id="2-å¯åschema-æ¯ä¸ä»½åå">2. å¯åï¼Schema æ¯ä¸ä»½"åå"</h3>
+<p><code>visual.json</code> çç»ææ¯ç¨³å®çåæ®µå¼ï¼</p>
 <ul>
-<li>ä¸æ¯<strong>ç» Agent å­¦ä¼é¢çæ¥å£ï¼å«åªåè®©å®ççå±å¹å¹²æ´»ã</strong> çº¯é æªå¾å ç¹å»çç¨³å®æ§å·®ï¼è¿æ¢ï¼å½ä»¤è¡å  <code>JSON</code> è¾åºææ¯ Agent å¹²æ´»çå§¿å¿ï¼èªå·±å¢éçå·¥å·å¹³å°å¯ä»¥ç§è¿ä¸ªæè·¯æåçå£å­ã</li>
-<li>äºæ¯ãè½¯ä»¶å¤ãæ¥å£å°ãæ¯ä¸ªæ®éç¼ºå£ã**å¤§é¨åè½¯ä»¶è¿è¾å­é½ä¸ä¼æ APIï¼è°åæèªå·±é¢åçè½¯ä»¶è¡¥ä¸ agent-native æ¥å£ï¼è°çæ´»å°±è½åäº¤ç» Agentã</li>
+<li><code>position</code>ï¼<code>x / y / width / height / z / tabOrder</code></li>
+<li><code>visual.visualType</code>ï¼<code>card</code>ã<code>lineChart</code>ã<code>pieChart</code>ã<code>slicer</code>ã<code>textbox</code>â¦â¦</li>
+<li><code>visual.query.queryState</code>ï¼å­æ®µç»å®ï¼æè§è§è§è²ç»ç»ï¼å¡ç <code>Values</code>ãæçº¿å¾ <code>Category</code> + <code>Y</code>ãé¥¼å¾ <code>Category</code> + <code>Y</code>ãåçå¨ <code>Values</code>ï¼</li>
+<li><code>visualContainerObjects</code>ï¼æ é¢ãèæ¯ç­æ ¼å¼</li>
 </ul>
-<p>æåï¼éå¸¦GitHubé¡¹ç®å°åï¼æå´è¶£å¯èªè¡ä½éªï¼</p>
-<pre><code class="language-text">https://github.com/HKUDS/CLI-Anything
+<p>æååï¼äº§åºå°±æ¯ç¡®å®æ§çï¼æ²¡æååï¼AI åªè½"çæ ¼å¼"ï¼ä¸æ¬¡ä¸ä¸ªæ ·ã</p>
+<h3 id="3-å¯éªai-æäºåé¦é­ç¯">3. å¯éªï¼AI æäºåé¦é­ç¯</h3>
+<p>çæå®ç«å»è·å®æ¹ Schema æ ¡éªï¼13 ä¸ªæä»¶å¨é¨éè¿ï¼é¡µé¢æä»¶ä¹è½æ­£å¸¸è§£æãåªä¸æ¡æäºï¼æéè¯¯ä¿¡æ¯ååå»åæ¹ä¸æ¬¡ã</p>
+<p>è¿ä¸æ­¥æ¯åæ°´å²­ââ<strong>æ"çèµ·æ¥å¯¹"åæ"æè¯æ®"</strong>ãä»¥åè®© AI åä»£ç ï¼ä½ è¦è¯»åå¤©ææ¢ä¿¡ï¼ç°å¨å®èªå·±å°±è½è¯æç»æåæ³ã</p>
+<p><img src="https://img2024.cnblogs.com/blog/8622/202612/8622-20261216222928916-899982870.png" alt="img" loading="lazy"></p>
+<p><em>å¾ 4ï¼çæ â æ ¡éªï¼13/13 éè¿ï¼<code>invalid visuals: 0</code></em></p>
+<h3 id="4-å¯æ¹diff-çç²åº¦è¶³å¤å°">4. å¯æ¹ï¼diff çç²åº¦è¶³å¤å°</h3>
+<ul>
+<li>æ¢å¡çææ ï¼æ¹ä¸ä¸ª <code>Property</code></li>
+<li>æªä½ç½®ï¼æ¹ 4 ä¸ªæ°å­</li>
+<li>å¤å¶è§è§ï¼å¤å¶ä¸ä¸ªæä»¶å¤¹</li>
+<li>æ¹éæ¹æ é¢å­å·ï¼13 ä¸ªæä»¶åæ¹ä¸å¤</li>
+</ul>
+<p>"æ¹ä¸ççç"çææ¬è¶è¿äºé¶ï¼è¿æ­£æ¯ Vibe Coding è½æç«çåæã</p>
+<blockquote>
+<p>åè¿æ¥è¯´ï¼å¦ææ¥è¡¨è¿æ¯äºè¿å¶ï¼ä¸é¢åæ¡ä¸æ¡ä¹åä¸å°ãAI åªè½è¾åº"æä½æå"ï¼ä¸è½è¾åº"ç»æ"ã</p>
+</blockquote>
+<h2 id="äºvibe-coding-å¨-bi-éçæ­£ç¡®å§¿å¿">äºãVibe Coding å¨ BI éçæ­£ç¡®å§¿å¿</h2>
+<p>æ ¹æ®ç®åå¤§å¤æ°çæä½³å®è·µï¼ä¸æ¯"è®© AI å¨èªå¨åå®"ï¼èæ¯æäººçèè´£æ¶çªå°æå¾ä¸éªæ¶ï¼</p>
+<pre><code class="language-text">äººï¼è¯´æ¸ä¸å¡æå¾ä¸éªæ¶æ å
+AIï¼è¯»æ¨¡å â è¯»é¡µé¢ â å visual.json / TMDL â è· Schema æ ¡éª â æ±æ¥æ¹äºä»ä¹
+äººï¼å®¡ diffãå¼ Desktop çææãç»ä¸ä¸è½®åé¦
 </code></pre>
-<p>test</p>
+<p>å Copilot in Power BI çåºå«ï¼</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Copilot in Power BI</th>
+<th>PBIP + Agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>å·¥ä½å±</td>
+<td>æ¡é¢ UI ä¹å</td>
+<td>æä»¶ç³»ç»</td>
+</tr>
+<tr>
+<td>äº§åº</td>
+<td>åä¸ªè§è§ / ä¸æ®µ DAX</td>
+<td>ä»»æå¤ä¸ªè§è§ãæ´é¡µãæ¹ééæ</td>
+</tr>
+<tr>
+<td>å¯çæ¬å</td>
+<td>å¦</td>
+<td>æ¯ï¼Git diffï¼</td>
+</tr>
+<tr>
+<td>å¯è¿ CI</td>
+<td>å¦</td>
+<td>æ¯ï¼Schema æ ¡éªãèªå¨çæï¼</td>
+</tr>
+<tr>
+<td>éååºæ¯</td>
+<td>åç¹è¾å©</td>
+<td>æ¹éæ­å»ºä¸éæ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="å­æºè½ä½å¨æ¥å°ä»»å¡åå·ä½å¨åä»ä¹">å­ãæºè½ä½å¨æ¥å°ä»»å¡åå·ä½å¨åä»ä¹</h2>
+<h3 id="step-0æ¥æ¶éæ±">Step 0ï¼æ¥æ¶éæ±</h3>
+<p>æºè½ä½æ¥æ¶å°äºæçæç¤ºè¯ï¼</p>
+<blockquote>
+<p>æ ¹æ®æå¯¼å¥çæ°æ®æ¨¡åï¼åå»ºä¸ä¸ª sales dashboardï¼åå«æ°æ®å¡çãæçº¿å¾ãé¥¼å¾ï¼ä»¥åè¥å¹²ç­éå¨ã</p>
+</blockquote>
+<p>è¿å¥è¯ç»äºä¸æ ·ä¸è¥¿ï¼<strong>ä¸ä¸æ</strong>ï¼æ°æ®æ¨¡åï¼ã<strong>ç»æ</strong>ï¼è§è§æ¸åï¼ã<strong>çç½</strong>ï¼"è¥å¹²ç­éå¨"ç± AI å³å®æ°éï¼ãå¯¹ AI æ¥è¯´ï¼è¿æ¯"åå¾å¥½çç¹"ææå¾å¤ã</p>
+<h3 id="step-1åæ¢æ¥ä¸åå¨æ">Step 1ï¼åæ¢æ¥ï¼ä¸åå¨æ</h3>
+<p>æºè½ä½ååç®å½ãè¯» <code>page.json</code>ãè¯»äºå®è¡¨ TMDLï¼ç¡®è®¤äºä¸ä»¶äºï¼é¡µé¢æ¯ 1920Ã1080ãè¯­è¨æ¯ zh-CNãé¡µé¢åè¿æ¯é»è®¤ç"ç¬¬ 1 é¡µ"ã</p>
+<h3 id="step-2è¯»æ¨¡åç¡®å®åªäºå­æ®µå¯ä»¥ç»å¾">Step 2ï¼è¯»æ¨¡åï¼ç¡®å®"åªäºå­æ®µå¯ä»¥ç»å¾"</h3>
+<p>æ¨¡åç 36 ä¸ªå­æ®µéï¼åªæä¸é¨åéåä¸ç»å¸ï¼éé¢åï¼<code>SalesAmount</code>ã<code>TotalProductCost</code>ã<code>TaxAmt</code>ã<code>Freight</code>ï¼ãæ°éåï¼<code>OrderQuantity</code>ï¼ãç»´åº¦åï¼äº§åç±»å«/å­ç±»å«ãéå®åºå/å½å®¶ãä¿éç±»åï¼ãæ¥æåï¼<code>OrderDate</code> ç­ 5 ä¸ªæäºèªå¨æ¥æå±æ¬¡ç»æçå­æ®µï¼ã</p>
+<p>è¿ä¸æ­¥å³å®äºåé¢ææ <code>queryRef</code> çæ­£ç¡®æ§ï¼è§ å¾ 3ï¼ã</p>
+<h3 id="step-3åè¡¥å£å¾åç»å¾">Step 3ï¼åè¡¥å£å¾ï¼åç»å¾</h3>
+<p>åå§è¡¨åªæéé¢åï¼æ²¡æ"è®¢åæ°""æ¯å©ç"ãè¿ç±»<strong>ä¸å¡å£å¾å¿é¡»æ¾å¼å®ä¹</strong>ï¼ä¸è½é è§è§å±ä¸´æ¶åï¼</p>
+<pre><code class="language-tmdl">measure è®¢åæ° = DISTINCTCOUNT('DataMartInternetSales'[SalesOrderNumber])
+	formatString: #,0
+
+measure æ¯å©é¢ = SUM('DataMartInternetSales'[SalesAmount]) - SUM('DataMartInternetSales'[TotalProductCost])
+	formatString: "Â¥"#,0.00;"Â¥"-#,0.00;"Â¥"#,0.00
+
+measure æ¯å©ç = DIVIDE([æ¯å©é¢], SUM('DataMartInternetSales'[SalesAmount]))
+	formatString: 0.0%
+</code></pre>
+<p><img src="https://img2024.cnblogs.com/blog/8622/202612/8622-20261216222958381-208481671.png" alt="img" loading="lazy"></p>
+<p><em>å¾ 5ï¼å¨ TMDL ä¸­æ°å¢ä¸ä¸ªåº¦éå¼ï¼ç»¿è²ä¸ºæ°å¢è¡ï¼ï¼æ ¼å¼ä¸²éåº¦éä¸èµ·å®ä¹</em></p>
+<p>è¿éè½çæ¸äººæºåå·¥ï¼<strong>AI è´è´£è¯­æ³ãæ ¼å¼ä¸²ãå½åä¸è´æ§ï¼å£å¾ï¼ç¨ <code>DISTINCTCOUNT</code> èä¸æ¯ <code>COUNT</code>ï¼å¿é¡»ç±äººç¡®è®¤åè½ç¬ã</strong></p>
+<h3 id="step-4çæè§è§ä¸ä¸ª-json-å°±æ¯ä¸ä¸ªè§è§">Step 4ï¼çæè§è§ââä¸ä¸ª JSON å°±æ¯ä¸ä¸ªè§è§</h3>
+<p>åçéª¨æ¶ï¼å·²çç¥å­æ®µç»å®ï¼ï¼</p>
+<pre><code class="language-json">{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "vCardOrderCount000001",
+  "position": { "x": 400, "y": 100, "z": 2, "width": 352, "height": 140, "tabOrder": 2 },
+  "visual": {
+    "visualType": "card",
+    "query": { "queryState": { "Values": { "projections": [ /* å­æ®µç»å® */ ] } } }
+  }
+}
+</code></pre>
+<p>åçå­æ®µç»å®ãåº¦éå¼èµ° <code>Measure</code>ï¼éå¼èåèµ° <code>Aggregation</code>ï¼<code>Function: 0</code> å³ Sumï¼ï¼</p>
+<pre><code class="language-json">{
+  "field": {
+    "Measure": {
+      "Expression": { "SourceRef": { "Entity": "DataMartInternetSales" } },
+      "Property": "è®¢åæ°"
+    }
+  },
+  "queryRef": "DataMartInternetSales.è®¢åæ°",
+  "nativeQueryRef": "è®¢åæ°"
+}
+</code></pre>
+<pre><code class="language-json">{
+  "field": {
+    "Aggregation": {
+      "Expression": {
+        "Column": { "Expression": { "SourceRef": { "Entity": "DataMartInternetSales" } }, "Property": "SalesAmount" }
+      },
+      "Function": 0
+    }
+  },
+  "queryRef": "Sum(DataMartInternetSales.SalesAmount)",
+  "nativeQueryRef": "SalesAmount"
+}
+</code></pre>
+<p><img src="https://img2024.cnblogs.com/blog/8622/202612/8622-20261216223015626-1377309787.png" alt="img" loading="lazy"></p>
+<p><em>å¾ 6ï¼ä¸ä¸ªå®æ´ç <code>visual.json</code> ââ åæ ãç±»åãå­æ®µç»å®ï¼æ²¡æä¸å¤éè¦"ææ"</em></p>
+<p>13 ä¸ªè§è§å¨é¨ææ­¤çæï¼å¸å±é»è¾æ¯çº¯ç®æ¯ï¼</p>
+<pre><code class="language-text">1920 Ã 1080 ç»å¸
+æ é¢æ    (32, 20)   1472 Ã 64
+å¡çè¡   y=100  h=140   x=32 / 400 / 768 / 1136   w=352
+æçº¿å¾ 1 (32, 260)  1080 Ã 360      é¥¼å¾ 1 (1128, 260) 360 Ã 360
+æçº¿å¾ 2 (32, 640)  1080 Ã 384      é¥¼å¾ 2 (1128, 640) 360 Ã 384
+ç­éå¨å x=1520 w=368  y=100 / 330 / 560 / 790  h=200
+</code></pre>
+<h3 id="step-5æ ¡éªèä¸æ¯çèµ·æ¥å¯¹">Step 5ï¼æ ¡éªï¼èä¸æ¯"çèµ·æ¥å¯¹"</h3>
+<p>å¯¹ 13 ä¸ª <code>visual.json</code> éä¸ªè·å®æ¹ Schema æ ¡éªï¼å¨é¨éè¿ï¼è§ å¾ 4ï¼ãè¿ä¸æ­¥çä»·å¼ä¸å¨äºæ ¼å¼æ´çï¼èå¨äºï¼<strong>å¦æç»ææé®é¢ï¼Power BI æå¼æ¶å¯è½ç´æ¥æ¥"æ¥è¡¨æå"ï¼å±æ¶å°±å¾é¾å®ä½æ¯åªä¸å¤åéäºã</strong></p>
+<h3 id="step-6äº¤ä»ä¸å¤ç">Step 6ï¼äº¤ä»ä¸å¤ç</h3>
+<p>é¡µé¢ä»"ç¬¬ 1 é¡µ"éå½åä¸º"éå®æ¦è§"ï¼äº¤åä¸å¥è¯è¯´æï¼å¸å±ååºãæ¯ä¸ªè§è§ç»å®äºä»ä¹ãåªå å¤éè¦äººç¡®è®¤å£å¾ãå©ä¸çéªæ¶å¨ä½äº¤ç» Desktopï¼æå¼ <code>ptest.pbip</code>ãç¹å ä¸ç­éå¨ãå¯¹ä¸ä¸æ°å­ã</p>
+<h2 id="ä¸ai-è½å--ä¸è½å">ä¸ãAI è½å / ä¸è½å</h2>
+<table>
+<thead>
+<tr>
+<th>éåäº¤ç» AI</th>
+<th>å¿é¡»äººæ¥</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>å¸å±ãæ æ ¼ãå½åãtab é¡ºåº</td>
+<td>ä¸å¡å£å¾ï¼"è®¢åæ°"å°åºæä¹ç®ï¼</td>
+</tr>
+<tr>
+<td>è§è§ç±»åéæ©ä¸å­æ®µç»å®</td>
+<td>æ¯å¦éè¦æ¶é´æºè½ãåæ¯ç¯æ¯</td>
+</tr>
+<tr>
+<td>æ¹éå¤å¶ãè¿ç§»ãä¸»é¢æ¹é </td>
+<td>æ¨¡åè®¾è®¡ï¼æåç»æãèåè¡¨ãæ§è½</td>
+</tr>
+<tr>
+<td>ç­éå¨ãæ ¼å¼ä¸²ãæ é¢ææ¡</td>
+<td>è§è§å®¡ç¾ä¸åçè§è</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ç»è¯­">ç»è¯­</h2>
+<p>PBIP çä»·å¼å¸¸è¢«æ»ç»æ"ç»äºè½è¿ Git äº"ï¼è¿åªæ¯ä¸åãæ´éè¦çå¦ä¸åæ¯ï¼<strong>å®ææ¥è¡¨ä»"åç´ "åæäº"ç»æ"ã</strong></p>
+<p>AIåå±çæ¯ä¸æ­¥ï¼é½å¨æä¸åè¡ä¸ä¸åè§è²æ¡å­ï¼PBIPåè½çåå¸ï¼æä»¬çå°ï¼AIç»äºå¯¹åPower BI dashboardçäººå¨æäºãä½å¡äºå¿é½æ¯æä¸¤é¢æ§ï¼åå¥½çå·¥å·å¥½ä¼¼ä¸ææ­¦å¨ï¼å¼ä¸æç½æèä½ ä¸å»å¼ï¼é£ä¹ä½ æ©æä¼è¢«å®ä¼¤å°ï¼ä½å¦æä½ è½é©¾é©­å®ï¼é£ä¹ä½ å°±æ¥æäºç«äºåã</p>
 
 
 </div>
 <div id="MySignature" role="contentinfo">
-    ææ¯æ¹åä¸çï¼
-         --çè¯ç»å
+    <p>&nbsp;</p>
+
+<p>---------------------------------------------------------------<br></p>
+<p>æ¥èª<a href="http://www.cnblogs.com/" target="_blank">åå®¢å­</a>ç<a href="http://aspnetx.cnblogs.com/" target="_blank">aspnetx</a><font color="white">å®å«ä¸</font></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
 </div>
 <div class="clear"></div>
 
-            </div>
-            <div class="postDesc">posted @ 
-<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 10:22">2026-12-16 10:22</span>&nbsp;
-<a href="https://www.cnblogs.com/jinjiangongzuoshi">çå¸</a>&nbsp;
-éè¯»(<span id="post_view_count">214</span>)&nbsp;
-è¯è®º(<span id="post_comment_count">1</span>)&nbsp;
+        </div>
+        <p class="postfoot">
+            posted on 
+<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-16 22:32">2026-12-16 22:31</span>&nbsp;
+<a href="https://www.cnblogs.com/aspnetx">å¥æ¬åå£«å¥(aspnetx)</a>&nbsp;
+éè¯»(<span id="post_view_count">40</span>)&nbsp;
+è¯è®º(<span id="post_comment_count">0</span>)&nbsp;
 &nbsp;
-<a href="javascript:void(0)" onclick="AddToWz(23987150);return false;">æ¶è</a>&nbsp;
-<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fjinjiangongzuoshi%2Fp%2F23987150&amp;targetId=23987150&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
-</div>
-         ]]>
+<a href="javascript:void(0)" onclick="AddToWz(23994622);return false;">æ¶è</a>&nbsp;
+<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Faspnetx%2Fp%2F23994622&amp;targetId=23994622&amp;targetType=0" target="_blank">ä¸¾æ¥</a>
+
+        </p>
+     ]]>
     </description>
     </item>
         </channel>
